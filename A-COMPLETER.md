@@ -14,7 +14,8 @@ L'espace est la copie de celui d'ACE Club : il attend exactement le schéma de
 `~/CRM ACE Club/supabase/INSTALLATION.sql`. Le CRM de l'Institut doit garder :
 - tables : `members`, `plans` (+ colonne `dernier_module`), `plan_modules`, `modules`, `lessons`, `lesson_progress`, `invites`, `tools`, `prochaines_etapes`, `workshop_reglages` (`prompt_j0`, `prompts_sos`, `video_systeme_url`, `modules_avant_j3`, `jour_deblocage`), `workshop_jours` (`titre`, `resume`, `prompt`, `prompt_2`, `video_url`, `consignes`), captures des jours (+ bucket), vue `suivi_workshop`
 - RPC : `mon_guide`, `mon_etat_workshop`, `workshop_demarrer(p_fuseau)`, `mon_workshop`, `my_modules`, `plan_matrix`, `formules_recalculer`, `creer_acces_espace(p_lead)` (côté CRM)
-- formules : clés `mensuel`, `annuel`, `annuel_builder` (gardées pour la compatibilité). [À VALIDER] l'offre de la page est un paiement unique de 14,99 € : une seule formule suffit peut-être. Aujourd'hui les trois donnent les 7 modules.
+- formules (décision de Martin, 07/12) : les mêmes qu'ACE / Sirius, **Mensuel Builder** (`mensuel`), **Annuel Starter** (`annuel`), **Annuel Builder** (`annuel_builder`). Pas de formule `acces`.
+- répartition des modules (même logique qu'ACE, la plus haute ouvre tout) : mensuel = modules 1-3, annuel = 1-5, annuel_builder = 1-7. Modifiable dans `scripts/contenu-institut.sql` (`dernier_module`), puis rejouer le fichier.
 - `api/` (Vercel) : `invite-accept`, `reset-password`, `video-token` (clé service_role)
 
 ## Contenu

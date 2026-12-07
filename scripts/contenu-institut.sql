@@ -10,10 +10,14 @@
 --    4. les titres et résumés des 7 jours du parcours « Ton lancement » ;
 --    5. la carte « accompagnement », éteinte.
 --
---  [À VALIDER avec le client] les formules : l'offre de la page de vente
---  est un paiement unique de 14,99 €. On garde les trois clés de la base
---  du CRM (mensuel, annuel, annuel_builder) pour rester compatible ; toutes
---  donnent accès à toute la formation tant que le client n'a rien décidé.
+--  Les formules : les mêmes qu'ACE Club et Sirius (offres du logiciel
+--  partenaire), avec la même logique de répartition : la formule la plus
+--  haute ouvre tout, les autres moins. Pour les 7 modules actuels :
+--         Mensuel Builder (mensuel)         modules 1 à 3
+--         Annuel Starter  (annuel)          modules 1 à 5
+--         Annuel Builder  (annuel_builder)  modules 1 à 7
+--  Pour changer la répartition : modifier `dernier_module` ci-dessous et
+--  rejouer ce fichier (formules_recalculer renumérote tout).
 --  [À FOURNIR] les titres définitifs des modules : ceux-ci reprennent la
 --  formation annoncée sur la page (recherche produit, création de pubs,
 --  lancement des campagnes, scaling).
@@ -29,9 +33,9 @@
 alter table public.plans add column if not exists dernier_module int;
 
 insert into public.plans (code, label, rank, dernier_module) values
-  ('mensuel',        'Formule 1 [À VALIDER]', 1, 7),
-  ('annuel',         'Formule 2 [À VALIDER]', 2, 7),
-  ('annuel_builder', 'Formule 3 [À VALIDER]', 3, 7)
+  ('mensuel',        'Mensuel Builder', 1, 3),
+  ('annuel',         'Annuel Starter',  2, 5),
+  ('annuel_builder', 'Annuel Builder',  3, 7)
 on conflict (code) do update
   set label = excluded.label, rank = excluded.rank, dernier_module = excluded.dernier_module;
 
@@ -105,5 +109,12 @@ select m.position, m.title, count(distinct l.id) as lecons,
   left join public.plan_modules pm on pm.module_id = m.id
  group by m.position, m.title
  order by m.position;
+
+-- 3 lignes attendues : mensuel 3, annuel 5, annuel_builder 7.
+select p.code, p.label, count(pm.module_id) as modules
+  from public.plans p
+  left join public.plan_modules pm on pm.plan_code = p.code
+ group by p.code, p.label, p.rank
+ order by p.rank;
 
 select jour, titre, (prompt is not null) as a_un_prompt from public.workshop_jours order by jour;

@@ -53,9 +53,9 @@ const SOS_DEMO = Object.fromEntries(
   ['SOS_BUG', 'SOS_DESIGN', 'SOS_MENU', 'SOS_ACCUEIL', 'SOS_COACH', 'SOS_EXPERT'].map((id) => [id, PROMPT_DEMO(`Secours ${id}`)]),
 )
 const PLANS = [
-  { code: 'mensuel', label: 'Formule 1', rank: 1, dernier: 4 },
-  { code: 'annuel', label: 'Formule 2', rank: 2, dernier: 6 },
-  { code: 'annuel_builder', label: 'Formule 3', rank: 3, dernier: 7 },
+  { code: 'mensuel', label: 'Mensuel Builder', rank: 1, dernier: 3 },
+  { code: 'annuel', label: 'Annuel Starter', rank: 2, dernier: 5 },
+  { code: 'annuel_builder', label: 'Annuel Builder', rank: 3, dernier: 7 },
 ]
 const MODULES = TITRES.map((title, i) => ({ id: i + 1, position: i + 1, title, description: null, is_intro: false, is_bonus: false }))
 const LECONS = MODULES.map((m) => ({ id: 100 + m.id, module_id: m.id, position: 1, title: m.title, duration_seconds: null, avertissement: null, sous_video: null, modules: { title: m.title, position: m.position } }))
@@ -65,7 +65,7 @@ function scenario(nom) {
   const s = {
     eleve: { id: '00000000-0000-4000-8000-000000000001', first_name: 'Démo', last_name: null, email: 'demo@exemple.fr', role: 'member', plan_code: 'mensuel', workshop_dispense: false },
     jour: 4,
-    vus: [1, 2, 3],
+    vus: [1, 2],
     accompagnement: false,
   }
   if (nom === 'admin') Object.assign(s.eleve, { id: '00000000-0000-4000-8000-000000000009', first_name: 'Équipe', email: 'equipe@exemple.fr', role: 'admin', plan_code: null })
@@ -235,7 +235,7 @@ for (const largeur of [390, 1440]) {
   await pg.getByText('Dans les autres offres').waitFor()
   await capture(pg, `02-accueil${suffixe}`)
 
-  await pg.goto(`${BASE}/lecon/104`)
+  await pg.goto(`${BASE}/lecon/103`)
   await pg.getByText("J'ai terminé cette leçon").waitFor()
   await capture(pg, `03-lecon${suffixe}`)
 
