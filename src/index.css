@@ -1,0 +1,294 @@
+/* ============================================================
+   CHARTE L'Institut Digital — la même que la page de vente.
+   Fond #0a0a0a, cartes #101010 / #141414, lignes #262626, texte
+   #f5f5f5, secondaire #9a9a9a. Un seul accent : le dégradé violet →
+   magenta (#a855f7 → #e935e3), réservé aux actions principales, aux
+   progressions et aux accents ponctuels. Space Grotesk pour les titres,
+   Inter pour le texte, polices en local (public/fonts).
+   Si le client change de charte, seules ces variables bougent.
+   ============================================================ */
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/space-grotesk-var.woff2') format('woff2');
+  font-weight: 500 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-var.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  --color-bg: #0a0a0a;            /* fond */
+  --color-surface: #101010;       /* cartes */
+  --color-surface-2: #141414;     /* bloc dans une carte */
+  --color-line: #262626;
+  --color-line-2: #333333;
+  --color-text: #f5f5f5;
+  --color-text-2: #d4d4d4;
+  --color-text-3: #9a9a9a;
+  --color-accent: #a855f7;        /* violet, l'accent quand il faut une seule couleur */
+  --color-accent-hover: #c084fc;
+  --color-accent-soft: rgba(168, 85, 247, .12);
+  --color-on-accent: #ffffff;     /* texte posé sur le dégradé */
+  --color-error: #f87171;
+  --grad: linear-gradient(135deg, #a855f7 0%, #e935e3 100%);
+
+  /* Les mêmes, en canaux, pour les opacités de Tailwind (bg-accent/20…). */
+  --rgb-bg: 10 10 10;
+  --rgb-surface: 16 16 16;
+  --rgb-surface-2: 20 20 20;
+  --rgb-text: 245 245 245;
+  --rgb-text-2: 212 212 212;
+  --rgb-text-3: 154 154 154;
+  --rgb-accent: 168 85 247;
+  --rgb-accent-hover: 192 132 252;
+  --rgb-on-accent: 255 255 255;
+  --rgb-error: 248 113 113;
+
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply text-ink antialiased;
+    background: var(--color-bg);
+    font-family: var(--font-ui);
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    @apply text-navy;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* Les grands titres : Space Grotesk, comme sur la page de vente. */
+  h1, h2 {
+    font-family: var(--font-display) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-[18px] border border-line bg-surface;
+  }
+
+  .card-link {
+    @apply card transition duration-200 hover:-translate-y-0.5 hover:border-accent/50;
+  }
+
+  /* Le bouton de la page de vente : le dégradé, texte blanc. */
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2.5 rounded-[12px] px-6 py-3
+           text-[15px] font-bold transition duration-200
+           disabled:cursor-not-allowed disabled:opacity-50;
+    color: var(--color-on-accent);
+    background: var(--grad);
+    min-height: 48px;
+    letter-spacing: .005em;
+    font-family: var(--font-ui);
+    box-shadow: 0 10px 30px -12px rgba(168, 85, 247, .8), inset 0 1px 0 rgba(255, 255, 255, .25);
+  }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 40px -12px rgba(233, 53, 227, .8), inset 0 1px 0 rgba(255, 255, 255, .25);
+    }
+  }
+  .btn:active:not(:disabled) { transform: none; }
+
+  /* Le bouton secondaire : un contour sobre. */
+  .btn-ghost {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-[12px] border border-line-strong
+           px-5 py-3 text-[14px] font-semibold text-navy transition duration-200;
+    min-height: 44px;
+    background: rgba(255, 255, 255, .02);
+  }
+  @media (hover: hover) {
+    .btn-ghost:hover {
+      border-color: rgb(var(--rgb-accent) / .6);
+      background: var(--color-accent-soft);
+    }
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-line-strong px-4 py-3 text-navy
+           transition placeholder:text-muted focus:border-accent focus:outline-none
+           focus:ring-4 focus:ring-accent/20;
+    background: #0d0d0d;
+  }
+
+  .eyebrow {
+    @apply text-[11.5px] font-semibold uppercase tracking-[0.16em] text-muted;
+  }
+
+  /* Le mot clé d'un titre : le dégradé dans le texte, comme sur la page. */
+  .mot-cle {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Un emplacement à remplir : visible exprès. */
+  .todo {
+    display: inline-block;
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.4;
+    color: var(--color-text-2);
+    border: 1px dashed rgb(var(--rgb-accent) / .55);
+    border-radius: 6px;
+    padding: 2px 8px;
+    vertical-align: middle;
+    text-transform: none;
+    white-space: normal;
+  }
+
+  /* La carte qui porte le poids de la page : un fin contour en dégradé,
+     comme les cartes des jours de la page de vente. */
+  .carte-phare {
+    @apply relative overflow-hidden rounded-[20px] p-6 sm:p-8;
+    background:
+      linear-gradient(180deg, #141414, #0d0d0d) padding-box,
+      linear-gradient(160deg, rgba(168, 85, 247, .7), rgba(38, 38, 38, 0) 45%, rgba(233, 53, 227, .45)) border-box;
+    border: 1px solid transparent;
+  }
+
+  /* Une ligne du programme : un numéro, un titre, un état. */
+  .ligne-video {
+    @apply flex w-full items-center gap-4 rounded-[14px] border border-line bg-surface px-4 py-3.5 text-left transition duration-200 sm:gap-5 sm:px-5 sm:py-4;
+  }
+  @media (hover: hover) {
+    button.ligne-video:hover, a.ligne-video:hover {
+      @apply border-accent/60;
+      transform: translateY(-1px);
+    }
+  }
+  .ligne-video.prochaine {
+    @apply border-accent/60 bg-panel;
+  }
+  .ligne-video.verrou {
+    background: transparent;
+    border-style: dashed;
+  }
+
+  /* Le numéro : une petite case arrondie. */
+  .num-video {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid rgb(var(--rgb-accent) / .35);
+    background: var(--color-accent-soft);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1;
+    color: #d8b4fe;
+  }
+  .prochaine .num-video { color: var(--color-on-accent); background: var(--grad); border-color: transparent; }
+  .verrou .num-video { color: var(--color-text-3); background: transparent; border-color: var(--color-line-2); }
+
+  .rond-etat {
+    @apply grid h-9 w-9 flex-none place-items-center rounded-full;
+  }
+
+  /* Le jour du programme : « Jour » + chiffre. */
+  .jour-num {
+    @apply flex flex-none flex-col items-center justify-center rounded-[12px] border border-line-strong bg-canvas;
+    width: 58px;
+    height: 58px;
+  }
+  .jour-num small {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--color-text-3);
+    line-height: 1;
+  }
+  .jour-num b {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 23px;
+    line-height: 1.05;
+    color: var(--color-text);
+  }
+  .jour-num.atteint { background: var(--grad); border-color: transparent; }
+  .jour-num.atteint small, .jour-num.atteint b { color: var(--color-on-accent); }
+  .verrou .jour-num b { color: var(--color-text-3); }
+
+  /* La marque de section : un trait en dégradé, comme les sur-titres de la page. */
+  .barres {
+    display: inline-block;
+    width: 18px;
+    height: 2px;
+    flex: none;
+    border-radius: 2px;
+    background: var(--grad);
+  }
+
+  /* L'apparition de chaque page, une seule fois. */
+  .page-in {
+    animation: page-in .45s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1
+           text-xs font-bold;
+  }
+  .pill-accent { color: var(--color-on-accent); background: var(--grad); }
+  .pill-success { @apply bg-success-bg text-success; }
+  .pill-muted { @apply bg-canvas text-muted; }
+
+  /* Une barre de progression : le dégradé sur un rail sombre. */
+  .barre-progres { @apply h-1.5 overflow-hidden rounded-full bg-canvas; }
+  .barre-progres > span { display: block; height: 100%; border-radius: inherit; background: var(--grad); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
