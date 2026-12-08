@@ -1,6 +1,6 @@
 # Espace membre — L'Institut Digital (formation e-commerce + IA)
 
-Le portail des élèves de L'Institut Digital, après le paiement de 15 € sur la
+Le portail des élèves de L'Institut Digital, après le paiement de 19,99 € sur la
 page de vente et l'appel de lancement : le parcours « Ton lancement en 7 jours »
 (jour 0 = l'appel, puis un jour s'ouvre chaque nuit), les modules vidéo de la
 formation, les lives du lundi au vendredi, puis la proposition d'accompagnement.
