@@ -10,21 +10,19 @@
 --    4. les titres et résumés des 7 jours du parcours « Ton lancement » ;
 --    5. la carte « accompagnement », éteinte.
 --
---  Les formules : les mêmes qu'ACE Club et Sirius (offres du logiciel
---  partenaire), avec la même logique de répartition : la formule la plus
---  haute ouvre tout, les autres moins. Pour les 7 modules actuels :
---         Mensuel Builder (mensuel)         modules 1 à 3
---         Annuel Starter  (annuel)          modules 1 à 5
---         Annuel Builder  (annuel_builder)  modules 1 à 7
---  Pour changer la répartition : modifier `dernier_module` ci-dessous et
---  rejouer ce fichier (formules_recalculer renumérote tout).
---  [À FOURNIR] les titres définitifs des modules : ceux-ci reprennent la
---  formation annoncée sur la page (recherche produit, création de pubs,
---  lancement des campagnes, scaling).
+--  Les vidéos : le dossier Google Drive « Video BASE44 » (08/12/2026),
+--  sous-dossiers Starter et Builder, fichiers ouverts « tous les
+--  utilisateurs disposant du lien ». Les liens pris sont ceux du dossier
+--  Builder (il contient tout). Répartition décidée par Martin le 08/12 :
+--         Mensuel Builder (mensuel)         intro + modules 1 à 4
+--         Annuel Starter  (annuel)          intro + modules 1 à 7
+--         Annuel Builder  (annuel_builder)  intro + modules 1 à 7 + bonus
+--  L'intro est ouverte à tous ; le module bonus n'est attaché qu'à
+--  l'Annuel Builder. Pour changer la répartition : modifier
+--  `dernier_module` ci-dessous et rejouer ce fichier.
 --
---  Ce qu'il ne pose PAS : aucune vidéo (back-office, onglet Contenu),
---  aucun prompt (onglet Parcours 7 jours). Aucun prompt n'entre jamais
---  dans ce dépôt.
+--  Une leçon qui a déjà un fichier déposé dans le back-office (video_path)
+--  garde son fichier. Aucun prompt n'entre jamais dans ce dépôt.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -33,34 +31,63 @@
 alter table public.plans add column if not exists dernier_module int;
 
 insert into public.plans (code, label, rank, dernier_module) values
-  ('mensuel',        'Mensuel Builder', 1, 3),
-  ('annuel',         'Annuel Starter',  2, 5),
+  ('mensuel',        'Mensuel Builder', 1, 4),
+  ('annuel',         'Annuel Starter',  2, 7),
   ('annuel_builder', 'Annuel Builder',  3, 7)
 on conflict (code) do update
   set label = excluded.label, rank = excluded.rank, dernier_module = excluded.dernier_module;
 
 -- ---------------------------------------------------------------------
--- 2. Les modules et leur leçon
+-- 2. Les modules : intro (position 0), programme (1 à 7), bonus (8)
 -- ---------------------------------------------------------------------
-insert into public.modules (position, title)
-select position, title from (values
-  (1, 'Bienvenue dans l’Institut'),
-  (2, 'La recherche produit'),
-  (3, 'Ta boutique créée par l’IA'),
-  (4, 'Créer tes pubs avec l’IA'),
-  (5, 'Lancer tes campagnes'),
-  (6, 'Lire tes chiffres'),
-  (7, 'Le scaling')
-) as a(position, title)
-on conflict (position) do update set title = excluded.title;
+insert into public.modules (position, title, is_intro, is_bonus)
+select position, title, is_intro, is_bonus from (values
+  (0, 'Bienvenue dans l’Institut',                                  true,  false),
+  (1, 'Connecter Claude à Copyfy',                                  false, false),
+  (2, 'La recherche produit',                                       false, false),
+  (3, 'La création de ton site',                                    false, false),
+  (4, 'Connecter TikTok Ads Manager et créer ton pixel sur Shopify', false, false),
+  (5, 'Créer tes pubs avec l’IA',                                    false, false),
+  (6, 'Lire ton dashboard TikTok Ads Manager',                      false, false),
+  (7, 'Gérer le stress des premières heures sans vente',            false, false),
+  (8, 'Bonus Builder',                                              false, true)
+) as a(position, title, is_intro, is_bonus)
+on conflict (position) do update
+  set title = excluded.title, is_intro = excluded.is_intro, is_bonus = excluded.is_bonus;
 
--- Une leçon par module, au même titre. La vidéo se dépose ensuite dans le
--- back-office : [À FOURNIR : vidéo du module X].
-insert into public.lessons (module_id, position, title)
-select m.id, 1, m.title
-  from public.modules m
- where m.position between 1 and 7
-on conflict (module_id, position) do update set title = excluded.title;
+-- ---------------------------------------------------------------------
+-- 3. Les leçons et leur vidéo Drive
+-- ---------------------------------------------------------------------
+insert into public.lessons (module_id, position, title, vimeo_url)
+select m.id, v.pos, v.titre, 'https://drive.google.com/file/d/' || v.drive || '/preview'
+from (values
+  (0, 1, 'Introduction',                                         '11wQAbKVpnjm9EpPivdWoyrP2Nm2bf2tX'),
+  (1, 1, 'Connecter Claude à Copyfy',                            '1_nVrwhaazfiVVwUGej_L2s_Sj6pwvaha'),
+  (2, 1, 'La recherche produit',                                 '1i3cr2kMOblzsCe9u312j1GSpyHp7x_eh'),
+  (3, 1, 'La création de ton site',                              '1G8TEAjQQHEkKFb5LWbxpGWJzO8DAyk7i'),
+  (4, 1, 'Connecter TikTok Ads Manager et créer ton pixel sur Shopify', '1VjrKdVhLX-9wS4_ciy1nhckiozGuk9Yp'),
+  (5, 1, 'Introduction',                                         '1xywOIgsmqNPLBWk3u-2R3kl_lt8Iq-xT'),
+  (5, 2, 'Créer des UGC avec Hypermotion',                       '11TiRrOUiE9tSXcHyCqE_j5FjXzCQ9_69'),
+  (5, 3, 'Le studio photo, vidéo et traduction',                 '1COptpiLZQAX1_14rBAX6khdi5E7GWyh8'),
+  (5, 4, 'Utiliser Genjutsu',                                    '1w24Ih-5JV4_QKiffxjSq-c-ALnhXT3kG'),
+  (6, 1, 'Lire ton dashboard TikTok Ads Manager',                '1PL23v9fiL7RUvcbE5OGKlAJlURTNXMRE'),
+  (7, 1, 'Gérer le stress des premières heures sans vente',      '1yPCv-3qYyDCQvgKy-avFhgWirvcvZJL0'),
+  (8, 1, 'Choisir son marché',                                   '1aPQatavFp1m1n7jp0-MgzphqeEJMNXUp'),
+  (8, 2, 'Importer et expédier ses produits avec DSers',         '1Ki0_qDT7yQ9-ZBR-YTaa91Ww-ftasMuE'),
+  (8, 3, 'Fournisseurs premium en Chine (PDF)',                  '1KvFcH5u2ueeL6FWrwMR2CJMkk0M_wrne')
+) as v(module_pos, pos, titre, drive)
+join public.modules m on m.position = v.module_pos
+on conflict (module_id, position) do update
+  set title = excluded.title,
+      vimeo_url = case when public.lessons.video_path is null then excluded.vimeo_url else public.lessons.vimeo_url end;
+
+-- Le bonus : Annuel Builder seulement (formules_recalculer ne touche pas
+-- aux modules intro et bonus).
+delete from public.plan_modules pm using public.modules m
+ where pm.module_id = m.id and m.is_bonus and pm.plan_code <> 'annuel_builder';
+insert into public.plan_modules (plan_code, module_id)
+select 'annuel_builder', m.id from public.modules m where m.is_bonus
+on conflict do nothing;
 
 -- ---------------------------------------------------------------------
 -- 4. Les 7 jours du parcours : titres et résumés, rien d'autre
@@ -110,7 +137,7 @@ select m.position, m.title, count(distinct l.id) as lecons,
  group by m.position, m.title
  order by m.position;
 
--- 3 lignes attendues : mensuel 3, annuel 5, annuel_builder 7.
+-- 3 lignes attendues : mensuel 4, annuel 7, annuel_builder 8 (7 + le bonus).
 select p.code, p.label, count(pm.module_id) as modules
   from public.plans p
   left join public.plan_modules pm on pm.plan_code = p.code
