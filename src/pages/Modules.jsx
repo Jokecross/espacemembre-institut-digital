@@ -4,7 +4,6 @@ import { supabase } from '../lib/supabase.js'
 import Icone from '../components/Icone.jsx'
 import Anneau from '../components/Anneau.jsx'
 import CarteAction from '../components/CarteAction.jsx'
-import CarteCoach from '../components/CarteCoach.jsx'
 import BandeOutils from '../components/BandeOutils.jsx'
 import CarteAccompagnement from '../components/CarteAccompagnement.jsx'
 import ProgrammeVerrouille, { useEtatWorkshop } from '../components/ProgrammeVerrouille.jsx'
@@ -123,9 +122,6 @@ export default function Modules({ member }) {
           document.getElementById(`module-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
         }}
       />
-
-      {/* ---------- Les lives et l'appel de lancement ---------- */}
-      <CarteCoach />
 
       {/* ---------- Les outils ---------- */}
       <BandeOutils />

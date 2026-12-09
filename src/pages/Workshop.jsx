@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import Icone from '../components/Icone.jsx'
 import Anneau from '../components/Anneau.jsx'
 import Compte from '../components/CompteJour.jsx'
-import CarteCoach from '../components/CarteCoach.jsx'
 import { useEtatWorkshop } from '../components/ProgrammeVerrouille.jsx'
 import { useWorkshop } from '../lib/useWorkshop.js'
 import { lecteur } from '../lib/lecteur.js'
@@ -124,9 +123,6 @@ export default function Workshop() {
         <Icone nom="fleche" taille={18} className="flex-none text-navy" />
       </Link>
 
-      <div className="mt-3">
-        <CarteCoach compact />
-      </div>
     </>
   )
 }
