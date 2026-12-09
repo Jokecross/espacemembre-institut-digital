@@ -257,6 +257,90 @@
   .jour-num.atteint small, .jour-num.atteint b { color: var(--color-on-accent); }
   .verrou .jour-num b { color: var(--color-text-3); }
 
+  /* ---------- Les tuiles : modules et jours ----------
+     Une couverture (un grand numéro sur un fond sombre quadrillé), puis le
+     titre. Pas d'image ni de dessin : la même couverture pour tous, seul le
+     numéro change. La tuile « prochaine » prend le contour en dégradé. */
+  .tuile {
+    @apply flex h-full w-full flex-col overflow-hidden rounded-[18px] border border-line bg-surface text-left transition duration-200;
+  }
+  @media (hover: hover) {
+    a.tuile:hover, button.tuile:hover { @apply border-accent/60; transform: translateY(-2px); }
+    a.tuile.prochaine:hover, button.tuile.prochaine:hover { border-color: transparent; }
+  }
+  .tuile.prochaine {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+      var(--grad) border-box;
+  }
+  .tuile.verrou { background: transparent; border-style: dashed; }
+
+  .couverture {
+    position: relative;
+    width: 100%;
+    flex: none;
+    aspect-ratio: 16 / 8;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-line);
+    background:
+      linear-gradient(rgba(255, 255, 255, .03) 1px, transparent 1px) 0 0 / 22px 22px,
+      linear-gradient(90deg, rgba(255, 255, 255, .03) 1px, transparent 1px) 0 0 / 22px 22px,
+      #0c0c0c;
+  }
+  .verrou .couverture { background: transparent; border-bottom-style: dashed; }
+  .couverture .numero {
+    position: absolute;
+    left: 16px;
+    bottom: -0.16em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 96px;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px #3d3d3d;
+  }
+  .couverture .numero small {
+    font-size: .36em;
+    letter-spacing: .02em;
+    margin-right: .08em;
+  }
+  .prochaine .couverture .numero {
+    -webkit-text-stroke: 0;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .couverture.fait .numero { -webkit-text-stroke: 0; color: rgb(var(--rgb-accent) / .45); }
+  .prochaine .couverture::before {
+    content: "";
+    position: absolute;
+    right: -50px;
+    top: -70px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: #a855f7;
+    filter: blur(80px);
+    opacity: .22;
+  }
+  .couverture .coin { position: absolute; left: 14px; top: 12px; }
+  .couverture .action { position: absolute; right: 14px; bottom: 14px; }
+  .couverture .progres {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--grad);
+  }
+
+  @media (max-width: 639px) {
+    .couverture { aspect-ratio: 16 / 5; }
+    .couverture .numero { font-size: 64px; left: 14px; }
+    .couverture .action { right: 12px; bottom: 10px; }
+  }
+
   /* La marque de section : un trait en dégradé, comme les sur-titres de la page. */
   .barres {
     display: inline-block;

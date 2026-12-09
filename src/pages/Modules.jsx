@@ -118,7 +118,6 @@ export default function Modules({ member }) {
         parcours={parcours}
         introFaite
         onOuvrirModule={(id) => {
-          setOuvert(id)
           document.getElementById(`module-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
         }}
       />
@@ -146,7 +145,7 @@ export default function Modules({ member }) {
           </div>
         )}
 
-        <div className="mt-4 flex flex-col gap-3">
+        <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
           {programme.map((m, i) => (
             <div key={m.id} className="contents">
               {i === premierHors && <SeparateurOffres />}
@@ -155,8 +154,7 @@ export default function Modules({ member }) {
                 module={m}
                 numero={i + 1}
                 raison={raison}
-                ouvert={ouvert === m.id}
-                onToggle={() => setOuvert(ouvert === m.id ? null : m.id)}
+                prochaine={ouvert === m.id}
               />
             </div>
           ))}
@@ -176,8 +174,21 @@ export default function Modules({ member }) {
           <div className="mt-4 flex flex-col gap-3">
             {bonus.map((m) =>
               m.unlocked ? (
-                <section key={m.id} id={`module-${m.id}`} className="card overflow-hidden pt-2.5">
-                  <ListeLecons moduleId={m.id} />
+                <section key={m.id} id={`module-${m.id}`} className="card overflow-hidden">
+                  <div className="flex items-center gap-3 border-b border-line px-5 py-4">
+                    <span className="grid h-9 w-9 flex-none place-items-center rounded-[10px] bg-grad text-on-accent">
+                      <Icone nom="lecture" taille={15} epaisseur={2.2} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <b className="block font-display text-[16px] font-bold text-navy">{m.title}</b>
+                      <span className="text-[12.5px] text-muted">
+                        {m.lesson_count} vidéo{m.lesson_count > 1 ? 's' : ''} en plus
+                      </span>
+                    </span>
+                  </div>
+                  <div className="pt-2.5">
+                    <ListeLecons moduleId={m.id} />
+                  </div>
                 </section>
               ) : (
                 <div key={m.id} className="ligne-video verrou">
@@ -205,7 +216,7 @@ export default function Modules({ member }) {
 /** Entre les modules de la formule et ceux des autres offres. */
 function SeparateurOffres() {
   return (
-    <div className="mt-5 flex items-center gap-3 px-1">
+    <div className="col-span-full mt-4 flex items-center gap-3 px-1">
       <span className="barres" aria-hidden="true" />
       <p className="text-[13px] font-semibold text-navy">
         Dans les autres offres
@@ -241,80 +252,84 @@ function TuileChiffre({ titre, valeur, total }) {
   )
 }
 
-function CarteModule({ id, module: m, numero, raison, ouvert, onToggle }) {
+function CarteModule({ id, module: m, numero, raison, prochaine }) {
   const part = Number(m.completion) || 0
   const fini = part >= 1
   const navigate = useNavigate()
-  // Un module d'une seule vidéo : un appui l'ouvre, sans liste à déplier.
-  const uneVideo = Number(m.lesson_count) === 1
+  const total = Number(m.lesson_count) || 0
   const num = String(numero).padStart(2, '0')
 
-  async function ouvrirVideo() {
-    const { data } = await supabase.from('lessons').select('id').eq('module_id', m.id).limit(1).maybeSingle()
-    if (data) navigate(`/lecon/${data.id}`)
+  // Un appui ouvre la première vidéo pas encore vue du module (la première
+  // s'il est fini) : le lecteur enchaîne ensuite les suivantes.
+  async function ouvrir() {
+    const [{ data: lecons }, { data: vues }] = await Promise.all([
+      supabase.from('lessons').select('id').eq('module_id', m.id).order('position'),
+      supabase.from('lesson_progress').select('lesson_id'),
+    ])
+    const deja = new Set((vues || []).map((v) => v.lesson_id))
+    const cible = (lecons || []).find((l) => !deja.has(l.id)) || lecons?.[0]
+    if (cible) navigate(`/lecon/${cible.id}`)
   }
+
+  const videos = `${total} vidéo${total > 1 ? 's' : ''}`
 
   if (!m.unlocked) {
     // Un module d'une autre offre : on dit laquelle le débloque.
     const pourquoi = m.hors_formule
       ? m.offre
         ? <>Inclus dans l'offre <b className="font-semibold text-ink">{m.offre}</b></>
-        : "Pas dans ta formule"
+        : 'Pas dans ta formule'
       : raison
     return (
-      <div id={id} className="ligne-video verrou">
-        <span className="num-video">{num}</span>
-        <span className="min-w-0 flex-1">
-          <b className="block font-title text-[15px] font-semibold text-muted sm:text-[16px]">{m.title}</b>
-          <span className="text-[13px] text-muted">{pourquoi}</span>
-        </span>
-        <span className="rond-etat text-muted">
-          <Icone nom="cadenas" taille={16} />
-        </span>
+      <div id={id} className="tuile verrou">
+        <div className="couverture">
+          <span className="numero">{num}</span>
+          <span className="coin pill pill-muted">{videos}</span>
+          <span className="action rond-etat border border-line-strong text-muted">
+            <Icone nom="cadenas" taille={16} />
+          </span>
+        </div>
+        <div className="flex-1 px-4 py-3.5">
+          <b className="block font-title text-[15px] font-semibold leading-snug text-muted">{m.title}</b>
+          <span className="mt-1 block text-[13px] text-muted">{pourquoi}</span>
+        </div>
       </div>
     )
   }
 
-  const prochaine = ouvert && !fini
+  const etat = fini
+    ? 'Terminé'
+    : prochaine
+    ? total > 1 && m.done_count > 0
+      ? `Ta prochaine vidéo · ${m.done_count} sur ${total}`
+      : 'Ta prochaine vidéo'
+    : m.done_count > 0
+    ? `${m.done_count} sur ${total} vues`
+    : 'À regarder'
 
   return (
-    <section id={id}>
-      <button
-        onClick={uneVideo ? ouvrirVideo : onToggle}
-        className={`ligne-video ${prochaine ? 'prochaine' : ''}`}
-      >
-        <span className="num-video">{num}</span>
-
-        <span className="min-w-0 flex-1">
-          <b className="block font-title text-[15px] font-semibold text-navy sm:text-[16px]">{m.title}</b>
-          <span className={`text-[13px] ${prochaine ? 'font-semibold text-navy' : 'text-muted'}`}>
-            {uneVideo
-              ? fini ? 'Vidéo vue' : prochaine ? 'Ta prochaine vidéo' : 'À regarder'
-              : fini
-              ? `${m.lesson_count} leçons · terminé`
-              : `${m.done_count} leçon${m.done_count > 1 ? 's' : ''} sur ${m.lesson_count} · en cours`}
-          </span>
+    <button id={id} onClick={ouvrir} className={`tuile ${prochaine && !fini ? 'prochaine' : ''}`}>
+      <div className={`couverture ${fini ? 'fait' : ''}`}>
+        <span className="numero">{num}</span>
+        <span className={`coin pill ${fini ? 'pill-success' : 'pill-muted'}`}>
+          {fini ? <><Icone nom="valide" taille={12} epaisseur={2.6} /> Vu</> : videos}
         </span>
-
-        {uneVideo ? (
-          <span
-            className={`rond-etat ${
-              fini ? 'bg-success-bg text-success' : prochaine ? 'bg-grad text-on-accent' : 'border border-line-strong text-navy'
-            }`}
-          >
-            <Icone nom={fini ? 'valide' : 'lecture'} taille={fini ? 16 : 15} epaisseur={2.2} />
-          </span>
-        ) : (
-          <Anneau valeur={part} taille={38} epaisseur={4} texte="" />
-        )}
-      </button>
-
-      {ouvert && !uneVideo && (
-        <div className="card mt-2">
-          <ListeLecons moduleId={m.id} />
-        </div>
-      )}
-    </section>
+        <span
+          className={`action rond-etat ${
+            prochaine && !fini ? 'bg-grad text-on-accent' : 'border border-line-strong bg-canvas text-navy'
+          }`}
+        >
+          <Icone nom="lecture" taille={15} epaisseur={2.2} />
+        </span>
+        {part > 0 && <span className="progres" style={{ width: `${Math.round(part * 100)}%` }} />}
+      </div>
+      <div className="flex-1 px-4 py-3.5">
+        <b className="block font-title text-[15px] font-semibold leading-snug text-navy">{m.title}</b>
+        <span className={`mt-1 block text-[13px] ${prochaine && !fini ? 'font-semibold text-accent-light' : 'text-muted'}`}>
+          {etat}
+        </span>
+      </div>
+    </button>
   )
 }
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import Icone from './Icone.jsx'
-import { APP, JOURS_PROGRAMME, MARQUE } from '../lib/marque'
+import { JOURS_PROGRAMME, MARQUE } from '../lib/marque'
 
 /**
  * Le guide de bienvenue : quelques cartes posées sur l'espace membre
@@ -77,8 +77,8 @@ function Bienvenue({ prenom, onSuivant }) {
       </h1>
 
       <p className="mt-4 text-[15px] leading-relaxed">
-        Ton accès est ouvert. Ici, tu trouves ton lancement en {JOURS_PROGRAMME} jours, les modules
-        vidéo de ta formation et les lives avec les coachs.
+        Ton accès est ouvert. Ici, tu trouves les modules vidéo de ta formation et ton parcours de
+        {JOURS_PROGRAMME} jours pour construire ton outil Prisme avec l'IA.
       </p>
 
       <p className="mt-3 text-[15px] leading-relaxed">
@@ -100,15 +100,17 @@ function Workshop({ onSuivant, dernier }) {
   return (
     <>
       <h1 className="mt-6 text-[26px] leading-tight sm:text-[32px]">
-        Ton lancement
+        Ton outil Prisme
         <br />
         en <span className="mot-cle">{JOURS_PROGRAMME} jours</span>.
       </h1>
 
       <p className="mt-4 text-[15px] leading-relaxed">
-        Un jour après l'autre, tu lances {APP}. Le jour 0, c'est ton appel de lancement. Ton
-        jour 1 est ouvert dès maintenant, puis un nouveau jour s'ouvre chaque nuit à minuit : ta
-        niche et ton produit, ta boutique créée par l'IA, tes pubs, puis ta campagne test.
+        Chaque jour, tu copies un prompt et tu le colles dans Base44 : ton outil de travail se
+        construit page après page. Le jour 0 se fait pendant ton appel de lancement. Ton jour 1
+        est ouvert dès maintenant, puis un nouveau jour s'ouvre chaque nuit à minuit : tes
+        produits, leur note et ton coach, ta rentabilité, tes pages produit, tes campagnes, le
+        suivi de tes tests et ton tableau de bord.
       </p>
 
       <p className="mt-3 text-[15px] leading-relaxed">

@@ -18,13 +18,13 @@ const ARRETS = [
     cle: 'accueil',
     titre: 'Ton accueil',
     texte:
-      "Ta prochaine action, les lives, ton appel de lancement et les modules vidéo de ta formation. Les premiers sont ouverts tout de suite, les autres arrivent au fil des jours.",
+      "Ta prochaine action et les modules vidéo de ta formation. Les premiers sont ouverts tout de suite, les autres arrivent au fil des jours.",
   },
   {
     cle: 'workshop',
-    titre: `Ton lancement en ${JOURS_PROGRAMME} jours`,
+    titre: `Ton outil Prisme en ${JOURS_PROGRAMME} jours`,
     texte:
-      `Un jour s'ouvre chaque nuit : ta niche et ton produit, ta boutique créée par l'IA, tes pubs, puis ta campagne test. C'est la partie qu'il ne faut pas sauter.`,
+      `Un jour s'ouvre chaque nuit, avec son prompt à coller dans Base44 : jour après jour, tu construis ton outil de travail. C'est la partie qu'il ne faut pas sauter.`,
   },
   {
     cle: 'outils',

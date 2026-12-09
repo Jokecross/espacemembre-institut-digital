@@ -9,7 +9,7 @@ import { COMMENT_CA_MARCHE, JOURS } from '../lib/atelier.js'
 import { JOURS_WORKSHOP } from '../lib/marque'
 
 /**
- * « Ta boutique, en 7 jours » : l'accueil du parcours, puis une page par
+ * « Ton outil Prisme, en 7 jours » : l'accueil du parcours, puis une page par
  * jour (`WorkshopJour.jsx`) et la page « Si ça ne marche pas »
  * (`WorkshopSecours.jsx`).
  *
@@ -47,16 +47,40 @@ export default function Workshop() {
         tests, puis ton tableau de bord.
       </p>
 
-      <section className="carte-phare mt-6">
-        <h2 className="pr-12 text-[21px] sm:text-[24px]">Comment ça marche</h2>
-        <ul className="mt-3.5 space-y-2.5">
-          {COMMENT_CA_MARCHE.map((point) => (
-            <li key={point} className="flex gap-3 text-[14.5px] leading-relaxed text-navy">
-              <span aria-hidden="true" className="mt-[9px] h-[6px] w-[6px] flex-none rounded-full bg-accent" />
-              <span className="min-w-0">{point}</span>
-            </li>
+      {/* ---------- Comment ça marche : trois gestes, puis les règles ---------- */}
+      <section className="mt-6">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {GESTES.map((g, i) => (
+            <div key={g.titre} className="card flex items-start gap-3.5 p-4 sm:flex-col sm:gap-3 sm:p-5">
+              <span className="grid h-10 w-10 flex-none place-items-center rounded-[12px] bg-accent-pastel text-accent-light">
+                <Icone nom={g.icone} taille={19} />
+              </span>
+              <span className="min-w-0">
+                <b className="block font-display text-[16px] font-bold text-navy">
+                  <span className="mot-cle">{i + 1}.</span> {g.titre}
+                </b>
+                <span className="mt-0.5 block text-[13.5px] leading-relaxed text-muted">{g.texte}</span>
+              </span>
+            </div>
           ))}
-        </ul>
+        </div>
+
+        <details className="group mt-3 rounded-[14px] border border-line bg-surface">
+          <summary className="flex min-h-[48px] cursor-pointer list-none items-center gap-3 px-4 text-[14px] font-semibold text-navy sm:px-5">
+            <span className="flex-1">Les règles du parcours</span>
+            <span className="rotate-90 text-muted transition group-open:-rotate-90">
+              <Icone nom="fleche" taille={16} />
+            </span>
+          </summary>
+          <ul className="space-y-2.5 px-4 pb-4 sm:px-5">
+            {COMMENT_CA_MARCHE.map((point) => (
+              <li key={point} className="flex gap-3 text-[14px] leading-relaxed text-ink">
+                <span aria-hidden="true" className="mt-[9px] h-[5px] w-[5px] flex-none rounded-full bg-accent" />
+                <span className="min-w-0">{point}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       </section>
 
       {introAFaire ? (
@@ -94,9 +118,7 @@ export default function Workshop() {
 
       {reglages?.video_systeme_url && <VideoSysteme url={reglages.video_systeme_url} />}
 
-      <ol className="relative mt-7 flex flex-col gap-3">
-        {/* Le rail qui relie les jours. */}
-        <span aria-hidden="true" className="absolute bottom-6 left-[28px] top-6 w-[2px] bg-line-strong" />
+      <ol className="mt-7 grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         {JOURS.map((page) => {
           const j = parJour.get(page.jour)
           return (
@@ -128,49 +150,62 @@ export default function Workshop() {
 }
 
 function CarteJour({ page, ouvert, ouvreLe, capture, phare }) {
-  const pastille = (
-    <span className={`jour-num relative z-[1] ${ouvert ? 'atteint' : ''}`}>
-      <small>Jour</small>
-      <b>{page.jour}</b>
-    </span>
+  const couverture = (
+    <div className={`couverture ${capture ? 'fait' : ''}`}>
+      <span className="numero">
+        <small>J</small>
+        {page.jour}
+      </span>
+      {capture ? (
+        <span className="coin pill pill-success">
+          <Icone nom="valide" taille={12} epaisseur={2.6} /> Validé
+        </span>
+      ) : !ouvert ? (
+        <span className="coin">
+          <Compte ouvreLe={ouvreLe} />
+        </span>
+      ) : null}
+      <span
+        className={`action rond-etat ${
+          !ouvert ? 'border border-line-strong text-muted' : phare ? 'bg-grad text-on-accent' : 'border border-line-strong bg-canvas text-navy'
+        }`}
+      >
+        <Icone nom={ouvert ? 'fleche' : 'cadenas'} taille={16} />
+      </span>
+    </div>
   )
   const texte = (
-    <span className="min-w-0 flex-1">
-      <b className={`block font-title text-[15.5px] font-bold ${ouvert ? 'text-navy' : 'text-muted'}`}>
+    <div className="flex-1 px-4 py-3.5">
+      <b className={`block font-title text-[15px] font-bold leading-snug ${ouvert ? 'text-navy' : 'text-muted'}`}>
         {page.titre}
       </b>
-      <span className="line-clamp-2 text-[13.5px] text-muted">{page.construit}</span>
-    </span>
+      <span className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted">{page.construit}</span>
+    </div>
   )
 
-  if (!ouvert) {
-    return (
-      <li className="flex items-center gap-3 sm:gap-4">
-        {pastille}
-        <div className="ligne-video verrou min-h-[66px] flex-1">
-          {texte}
-          <Compte ouvreLe={ouvreLe} />
-          <span className="rond-etat hidden text-muted sm:grid">
-            <Icone nom="cadenas" taille={16} />
-          </span>
-        </div>
-      </li>
-    )
-  }
-
   return (
-    <li className="flex items-center gap-3 sm:gap-4">
-      {pastille}
-      <Link to={`/workshop/jour/${page.jour}`} className={`ligne-video min-h-[66px] flex-1 ${phare ? 'prochaine' : ''}`}>
-        {texte}
-        {capture && <Icone nom="valide" taille={17} className="flex-none text-success" />}
-        <span className={`rond-etat ${phare ? 'bg-grad text-on-accent' : 'border border-line-strong text-navy'}`}>
-          <Icone nom="fleche" taille={16} />
-        </span>
-      </Link>
+    <li>
+      {ouvert ? (
+        <Link to={`/workshop/jour/${page.jour}`} className={`tuile ${phare ? 'prochaine' : ''}`}>
+          {couverture}
+          {texte}
+        </Link>
+      ) : (
+        <div className="tuile verrou">
+          {couverture}
+          {texte}
+        </div>
+      )}
     </li>
   )
 }
+
+/** Les trois gestes de chaque jour. */
+const GESTES = [
+  { icone: 'copier', titre: 'Copie', texte: 'Le prompt du jour, avec le bouton de la page du jour.' },
+  { icone: 'prompt', titre: 'Colle', texte: 'Dans le chat de ton app Prisme sur Base44, puis attends la fin.' },
+  { icone: 'valide', titre: 'Montre', texte: 'Sers-toi de ta nouvelle page, puis dépose ta capture.' },
+]
 
 /** La vidéo à regarder avant le jour 1 : elle explique le système. */
 function VideoSysteme({ url }) {
