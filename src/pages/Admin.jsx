@@ -38,7 +38,7 @@ export default function Admin({ role }) {
       )}
 
       {onglets.length > 1 && (
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
           {onglets.map(([id, libelle]) => (
             <Tab key={id} active={tab === id} onClick={() => setTab(id)}>
               {libelle}
@@ -65,7 +65,7 @@ function Tab({ active, ...props }) {
   return (
     <button
       {...props}
-      className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+      className={`flex-none whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition ${
         active ? 'bg-grad text-on-accent' : 'border border-line-strong bg-surface text-navy hover:border-accent/50'
       }`}
     />
@@ -331,7 +331,7 @@ function Accompagnement() {
           type="checkbox"
           checked={!!f.actif}
           onChange={(e) => setF({ ...f, actif: e.target.checked })}
-          className="h-4 w-4 accent-[#7C9CFF]"
+          className="h-4 w-4 accent-[#a855f7]"
         />
         Afficher la carte aux élèves
       </label>
@@ -576,7 +576,7 @@ function Formules() {
                         type="checkbox"
                         checked={on}
                         onChange={() => toggle(m.module_id, p.code, !on)}
-                        className="h-4 w-4 accent-[#7C9CFF]"
+                        className="h-4 w-4 accent-[#a855f7]"
                       />
                     </td>
                   )

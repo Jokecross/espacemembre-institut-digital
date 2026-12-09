@@ -109,6 +109,14 @@ export default function Coquille({ member, equipe, etatWorkshop, children }) {
           <span className="ml-auto grid h-8 w-8 place-items-center rounded-full bg-grad font-title text-[11.5px] font-extrabold text-on-accent">
             {initiales(member)}
           </span>
+          <button
+            onClick={() => supabase.auth.signOut()}
+            title="Se déconnecter"
+            aria-label="Se déconnecter"
+            className="grid h-9 w-9 place-items-center rounded-full text-muted transition hover:text-navy"
+          >
+            <Icone nom="deconnexion" taille={18} />
+          </button>
         </header>
 
         <main key={pathname} className="page-in mx-auto max-w-[1120px] px-4 py-6 sm:px-6 lg:px-12 lg:py-11">{children}</main>
@@ -131,6 +139,21 @@ export default function Coquille({ member, equipe, etatWorkshop, children }) {
             <span className="text-[10.5px] font-extrabold">{e.court}</span>
           </Link>
         ))}
+        {/* Une partie de l'équipe n'a qu'un téléphone : le back-office doit
+            y être aussi accessible que sur ordinateur. */}
+        {equipe && (
+          <Link
+            to="/admin"
+            className={`relative flex flex-1 flex-col items-center gap-1 py-2.5 transition ${
+              pathname === '/admin'
+                ? 'text-navy before:absolute before:top-0 before:h-[3px] before:w-8 before:rounded-full before:bg-grad'
+                : 'text-muted'
+            }`}
+          >
+            <Icone nom="reglages" taille={21} epaisseur={1.7} />
+            <span className="text-[10.5px] font-extrabold">Back-office</span>
+          </Link>
+        )}
       </nav>
     </div>
   )

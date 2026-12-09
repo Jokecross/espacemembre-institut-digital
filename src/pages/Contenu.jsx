@@ -344,7 +344,7 @@ function Module({ module: m, onChange }) {
         <span className="num-video">
           {m.is_intro ? 'i' : m.position}
         </span>
-        <h2 className="flex-1 text-lg">{m.title}</h2>
+        <h2 className="min-w-0 flex-1 basis-[calc(100%-4rem)] text-lg sm:basis-auto">{m.title}</h2>
         <label className="flex items-center gap-2 text-xs font-semibold text-muted">
           <input
             type="checkbox"
@@ -353,7 +353,7 @@ function Module({ module: m, onChange }) {
               await supabase.from('modules').update({ is_intro: e.target.checked }).eq('id', m.id)
               onChange()
             }}
-            className="h-4 w-4 accent-[#7C9CFF]"
+            className="h-4 w-4 accent-[#a855f7]"
           />
           Introduction
         </label>
