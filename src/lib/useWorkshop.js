@@ -14,6 +14,7 @@ function fuseauNavigateur() {
 export const COLONNES = {
   PROMPT_J1: [1, 'prompt'],
   PROMPT_J2: [2, 'prompt'],
+  PROMPT_J2_COACH: [2, 'prompt_2'],
   PROMPT_J3: [3, 'prompt'],
   PROMPT_J4: [4, 'prompt'],
   PROMPT_J5: [5, 'prompt'],
@@ -23,7 +24,7 @@ export const COLONNES = {
 
 /**
  * Le texte exact d'un prompt, sans aucune retouche : ce qui sort d'ici est ce
- * que l'élève colle dans l'outil IA. Le jour 0 et les secours sont ouverts à tous ;
+ * que l'élève colle dans son app Base44. Le jour 0 et les secours sont ouverts à tous ;
  * un jour à venir revient vide de la base, c'est elle qui décide.
  */
 export function textePrompt(id, jours, reglages) {

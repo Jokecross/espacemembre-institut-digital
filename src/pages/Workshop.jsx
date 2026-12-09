@@ -40,11 +40,12 @@ export default function Workshop() {
     <>
       <p className="eyebrow">Ton lancement</p>
       <h1 className="mt-2 text-[30px] sm:text-[40px]">
-        Ta boutique, <span className="mot-cle">en {JOURS_WORKSHOP} jours</span>
+        Ton outil Prisme, <span className="mot-cle">en {JOURS_WORKSHOP} jours</span>
       </h1>
       <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed">
-        Un jour après l'autre : ta niche et ton produit, ta boutique créée par l'IA, tes pubs
-        préparées avec l'IA, puis ta campagne test avec un petit budget.
+        Un jour après l'autre, tu construis avec l'IA ton outil de travail : tes produits,
+        leur note et ton coach, ta rentabilité, tes pages produit, tes campagnes, le suivi de tes
+        tests, puis ton tableau de bord.
       </p>
 
       <section className="carte-phare mt-6">
