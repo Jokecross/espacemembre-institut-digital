@@ -14,6 +14,7 @@ import Coquille from './components/Coquille.jsx'
 import GuideBienvenue from './components/GuideBienvenue.jsx'
 import TourGuide from './components/TourGuide.jsx'
 import { useEtatWorkshop } from './components/ProgrammeVerrouille.jsx'
+import { ESPACE, MARQUE } from './lib/marque.js'
 
 export default function App() {
   // undefined = on ne sait pas encore ; null = la réponse est « rien ».
@@ -35,7 +36,7 @@ export default function App() {
     setMember(undefined)
     supabase
       .from('members')
-      .select('id, first_name, last_name, email, role, plan_code, workshop_dispense')
+      .select('id, first_name, last_name, email, role, plan_code, workshop_dispense, espace')
       .eq('id', session.user.id)
       .maybeSingle()
       .then(({ data }) => setMember(data ?? null))
@@ -65,6 +66,9 @@ export default function App() {
   if (member === undefined) return <Splash>Vérification de ton accès…</Splash>
   // Compte Auth existant, mais personne n'a encore ouvert l'accès.
   if (member === null) return <NotActivated email={session.user.email} />
+  // Un élève de l'autre marque : son accès est sur l'autre espace. L'équipe
+  // (setters, administrateurs) passe partout.
+  if (member.role === 'member' && (member.espace || 'institut') !== ESPACE) return <AutreEspace />
 
   // Setters et administrateurs partagent le back-office ; ce qu'ils y
   // trouvent diffère, et c'est Admin.jsx qui en décide.
@@ -111,6 +115,23 @@ export default function App() {
 
 function Splash({ children }) {
   return <div className="grid min-h-screen place-items-center px-5 text-muted">{children}</div>
+}
+
+function AutreEspace() {
+  return (
+    <div className="grid min-h-screen place-items-center px-5">
+      <div className="card max-w-md p-8 text-center">
+        <h1 className="text-xl">Ce compte n'est pas sur {MARQUE}</h1>
+        <p className="mt-3 text-sm">
+          Ton accès a été ouvert sur un autre espace membre. Connecte-toi depuis le lien
+          que tu as reçu après ton appel.
+        </p>
+        <button onClick={() => supabase.auth.signOut()} className="btn-ghost mt-6">
+          Me déconnecter
+        </button>
+      </div>
+    </div>
+  )
 }
 
 function NotActivated({ email }) {

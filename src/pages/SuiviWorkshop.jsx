@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { ESPACE } from '../lib/marque.js'
 import Icone from '../components/Icone.jsx'
 import { JOURS_WORKSHOP } from '../lib/marque.js'
 
@@ -20,6 +21,7 @@ export default function SuiviWorkshop() {
     supabase
       .from('suivi_workshop')
       .select('*')
+      .eq('espace', ESPACE)
       .order('jours_de_retard', { ascending: false })
       .then(({ data }) => setLignes(data || []))
   }, [])

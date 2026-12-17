@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
-import { ACCOMPAGNEMENT, MARQUE } from '../lib/marque.js'
+import { ACCOMPAGNEMENT, ESPACE, MARQUE } from '../lib/marque.js'
 import Contenu from './Contenu.jsx'
 import WorkshopAdmin from './WorkshopAdmin.jsx'
 import PromptJ0 from '../components/PromptJ0.jsx'
@@ -92,6 +92,7 @@ function Invitations({ admin }) {
       supabase
         .from('invites')
         .select('token, plan_code, label, created_at, expires_at, used_at, created_by')
+        .eq('espace', ESPACE)
         .order('created_at', { ascending: false })
         .limit(50),
     ])
@@ -118,7 +119,7 @@ function Invitations({ admin }) {
     const { data: s } = await supabase.auth.getSession()
     const { data } = await supabase
       .from('invites')
-      .insert({ plan_code: plan, label: label.trim() || null, created_by: s.session.user.id })
+      .insert({ plan_code: plan, label: label.trim() || null, created_by: s.session.user.id, espace: ESPACE })
       .select('token')
       .single()
     setLabel('')
@@ -390,11 +391,12 @@ function Membres() {
     const [{ data: m }, { data: p }] = await Promise.all([
       supabase
         .from('members')
-        .select('id, first_name, last_name, email, plan_code, role, activated_at')
+        .select('id, first_name, last_name, email, plan_code, role, activated_at, espace')
         .order('activated_at', { ascending: false }),
       supabase.from('plans').select('code, label, rank').order('rank'),
     ])
-    setRows(m || [])
+    // Les élèves de cet espace, et toute l'équipe (commune aux deux espaces).
+    setRows((m || []).filter((x) => x.role !== 'member' || (x.espace || 'institut') === ESPACE))
     setPlans(p || [])
   }
 

@@ -1,4 +1,5 @@
 import { db, guardEnv } from './_auth.js'
+import { ESPACE } from './_espace.js'
 
 /**
  * Point d'entrée public d'un lien d'invitation.
@@ -30,11 +31,15 @@ export default async function handler(req, res) {
 
   const { data: invite } = await db()
     .from('invites')
-    .select('token, plan_code, used_at, expires_at')
+    .select('token, plan_code, used_at, expires_at, espace')
     .eq('token', token)
     .maybeSingle()
 
   if (!invite) return res.status(404).json({ error: "Ce lien d'invitation n'existe pas." })
+  // Un lien Brand Boss ne crée pas de compte sur l'espace Institut, et l'inverse.
+  if ((invite.espace || 'institut') !== ESPACE) {
+    return res.status(404).json({ error: "Ce lien d'invitation n'est pas valable sur cet espace." })
+  }
   if (invite.used_at) return res.status(410).json({ error: 'Ce lien a déjà été utilisé.' })
   if (new Date(invite.expires_at) < new Date()) {
     return res.status(410).json({ error: "Ce lien a expiré. Demande-en un nouveau à la personne qui t'a appelé." })
@@ -63,6 +68,7 @@ export default async function handler(req, res) {
       first_name: firstName || null,
       last_name: lastName || null,
       plan_code: invite.plan_code,
+      espace: ESPACE,
     },
     { onConflict: 'id' }
   )

@@ -3,6 +3,11 @@
 
 export const MARQUE = "L'Institut Digital"
 
+// Deux espaces membres partagent la même base et les mêmes modules
+// (L'Institut Digital et The Brand Boss) : chaque élève n'ouvre que le sien.
+// Même valeur dans api/_espace.js.
+export const ESPACE = 'institut'
+
 // L'offre, telle qu'elle figure sur la page de vente : la boutique créée par
 // l'IA, les pubs préparées avec l'IA, la formation, les lives et l'appel de
 // lancement.
