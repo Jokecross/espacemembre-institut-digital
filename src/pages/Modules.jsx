@@ -9,6 +9,7 @@ import CarteAccompagnement from '../components/CarteAccompagnement.jsx'
 import ProgrammeVerrouille, { useEtatWorkshop } from '../components/ProgrammeVerrouille.jsx'
 import { chargerProgramme } from '../lib/programme.js'
 import { JOURS_WORKSHOP } from '../lib/marque.js'
+import { locale, pluriel, t, tr } from '../lib/langue.js'
 
 /**
  * La page d'accueil de l'élève.
@@ -38,7 +39,7 @@ export default function Modules({ member }) {
     charger()
   }, [charger])
 
-  if (!modules) return <p className="text-muted">Chargement du programme…</p>
+  if (!modules) return <p className="text-muted">{t('Chargement du programme…', 'Loading your program…')}</p>
 
   const intros = modules.filter((m) => m.is_intro)
   const programme = modules.filter((m) => !m.is_intro && !m.is_bonus)
@@ -50,8 +51,8 @@ export default function Modules({ member }) {
   // encore atteint.
   const raison =
     etat && !etat.equipe && !etat.dispense && etat.jour < etat.jour_deblocage
-      ? `S'ouvre au jour ${etat.jour_deblocage} de ton lancement`
-      : 'Pas encore ouvert'
+      ? t(`S'ouvre au jour ${etat.jour_deblocage} de ton lancement`, `Opens on Day ${etat.jour_deblocage} of your launch`)
+      : t('Pas encore ouvert', 'Not open yet')
   const faits = parcours.filter((m) => m.completion >= 1).length
   const termine = parcours.length > 0 && faits === parcours.length
   const avancement = parcours.length ? faits / parcours.length : 0
@@ -69,7 +70,7 @@ export default function Modules({ member }) {
         <div className="min-w-0 flex-1">
           <p className="eyebrow">{dateDuJour()}</p>
           <h1 className="mt-2 text-[30px] sm:text-[40px]">
-            Bonjour{member?.first_name ? <> <span className="mot-cle">{member.first_name}</span></> : ''}
+            {t('Bonjour', 'Hello')}{member?.first_name ? <> <span className="mot-cle">{member.first_name}</span></> : ''}
           </h1>
         </div>
 
@@ -85,7 +86,7 @@ export default function Modules({ member }) {
         <div className="hidden items-center gap-6 sm:flex">
           <Compteur
             valeur={avancement}
-            titre="Programme"
+            titre={t('Programme', 'Program')}
             detail={`${faits} / ${parcours.length} modules`}
             texte={`${Math.round(avancement * 100)}%`}
           />
@@ -94,8 +95,12 @@ export default function Modules({ member }) {
               <span className="h-10 w-px bg-line" />
               <Compteur
                 valeur={etat.jour / JOURS_WORKSHOP}
-                titre="Ton lancement"
-                detail={etat.jour >= JOURS_WORKSHOP ? 'Tous les jours ouverts' : `Jour ${etat.jour} / ${JOURS_WORKSHOP}`}
+                titre={t('Ton lancement', 'Your launch')}
+                detail={
+                  etat.jour >= JOURS_WORKSHOP
+                    ? t('Tous les jours ouverts', 'All days open')
+                    : `${t('Jour', 'Day')} ${etat.jour} / ${JOURS_WORKSHOP}`
+                }
                 texte={`${etat.jour}/${JOURS_WORKSHOP}`}
               />
             </>
@@ -105,9 +110,9 @@ export default function Modules({ member }) {
 
       {/* Deux tuiles chiffrées, seulement sur téléphone */}
       <div className="mt-4 flex gap-2.5 sm:hidden">
-        <TuileChiffre titre="Programme" valeur={faits} total={parcours.length} />
+        <TuileChiffre titre={t('Programme', 'Program')} valeur={faits} total={parcours.length} />
         {etat && !etat.dispense && !etat.equipe && (
-          <TuileChiffre titre="Lancement" valeur={`J${etat.jour}`} total={JOURS_WORKSHOP} />
+          <TuileChiffre titre={t('Lancement', 'Launch')} valeur={`${t('J', 'D')}${etat.jour}`} total={JOURS_WORKSHOP} />
         )}
       </div>
 
@@ -129,13 +134,13 @@ export default function Modules({ member }) {
       <section className="mt-10">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="eyebrow">Ton espace</p>
+            <p className="eyebrow">{t('Ton espace', 'Your space')}</p>
             <h2 className="mt-1.5 text-[24px] sm:text-[28px]">
-              Ton <span className="mot-cle">programme</span>
+              {t(<>Ton <span className="mot-cle">programme</span></>, <>Your <span className="mot-cle">program</span></>)}
             </h2>
           </div>
           <p className="text-[13px] text-muted">
-            <b className="font-display text-navy">{faits}</b> / {parcours.length} modules terminés
+            <b className="font-display text-navy">{faits}</b> / {parcours.length} {t('modules terminés', 'modules completed')}
           </p>
         </div>
 
@@ -165,10 +170,12 @@ export default function Modules({ member }) {
       {bonus.length > 0 && (
         <section className="mt-10">
           <p className="eyebrow">Bonus</p>
-          <h2 className="mt-1.5 text-[20px]">Vidéos bonus</h2>
+          <h2 className="mt-1.5 text-[20px]">{t('Vidéos bonus', 'Bonus videos')}</h2>
           <p className="mt-1 text-[13.5px] text-muted">
-            Du plus, à regarder en complément : l'essentiel reste ton lancement et les modules de
-            ton programme.
+            {t(
+              "Du plus, à regarder en complément : l'essentiel reste ton lancement et les modules de ton programme.",
+              'Extras to watch on the side: what matters most is still your launch and your program modules.',
+            )}
           </p>
 
           <div className="mt-4 flex flex-col gap-3">
@@ -180,9 +187,12 @@ export default function Modules({ member }) {
                       <Icone nom="lecture" taille={15} epaisseur={2.2} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <b className="block font-display text-[16px] font-bold text-navy">{m.title}</b>
+                      <b className="block font-display text-[16px] font-bold text-navy">{tr(m, 'title')}</b>
                       <span className="text-[12.5px] text-muted">
-                        {m.lesson_count} vidéo{m.lesson_count > 1 ? 's' : ''} en plus
+                        {t(
+                          `${m.lesson_count} vidéo${m.lesson_count > 1 ? 's' : ''} en plus`,
+                          `${m.lesson_count} extra video${m.lesson_count === 1 ? '' : 's'}`,
+                        )}
                       </span>
                     </span>
                   </div>
@@ -197,7 +207,10 @@ export default function Modules({ member }) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <b className="block font-title text-[15px] font-bold text-muted">
-                      {m.lesson_count} vidéo{m.lesson_count > 1 ? 's' : ''} bonus
+                      {t(
+                        `${m.lesson_count} vidéo${m.lesson_count > 1 ? 's' : ''} bonus`,
+                        `${m.lesson_count} bonus video${m.lesson_count === 1 ? '' : 's'}`,
+                      )}
                     </b>
                     <span className="text-[13px] text-muted">{raison}</span>
                   </span>
@@ -219,8 +232,10 @@ function SeparateurOffres() {
     <div className="col-span-full mt-4 flex items-center gap-3 px-1">
       <span className="barres" aria-hidden="true" />
       <p className="text-[13px] font-semibold text-navy">
-        Dans les autres offres
-        <span className="ml-2 font-normal text-muted">Ces modules ne sont pas dans ta formule.</span>
+        {t('Dans les autres offres', 'In the other plans')}
+        <span className="ml-2 font-normal text-muted">
+          {t('Ces modules ne sont pas dans ta formule.', "These modules aren't in your plan.")}
+        </span>
       </p>
     </div>
   )
@@ -271,14 +286,17 @@ function CarteModule({ id, module: m, numero, raison, prochaine }) {
     if (cible) navigate(`/lecon/${cible.id}`)
   }
 
-  const videos = `${total} vidéo${total > 1 ? 's' : ''}`
+  const videos = pluriel(total, ['vidéo', 'vidéos'], ['video', 'videos'])
 
   if (!m.unlocked) {
     // Un module d'une autre offre : on dit laquelle le débloque.
     const pourquoi = m.hors_formule
       ? m.offre
-        ? <>Inclus dans l'offre <b className="font-semibold text-ink">{m.offre}</b></>
-        : 'Pas dans ta formule'
+        ? t(
+            <>Inclus dans l'offre <b className="font-semibold text-ink">{m.offre}</b></>,
+            <>Included in the <b className="font-semibold text-ink">{m.offre}</b> plan</>,
+          )
+        : t('Pas dans ta formule', 'Not in your plan')
       : raison
     return (
       <div id={id} className="tuile verrou">
@@ -290,7 +308,7 @@ function CarteModule({ id, module: m, numero, raison, prochaine }) {
           </span>
         </div>
         <div className="flex-1 px-4 py-3.5">
-          <b className="block font-title text-[15px] font-semibold leading-snug text-muted">{m.title}</b>
+          <b className="block font-title text-[15px] font-semibold leading-snug text-muted">{tr(m, 'title')}</b>
           <span className="mt-1 block text-[13px] text-muted">{pourquoi}</span>
         </div>
       </div>
@@ -298,21 +316,21 @@ function CarteModule({ id, module: m, numero, raison, prochaine }) {
   }
 
   const etat = fini
-    ? 'Terminé'
+    ? t('Terminé', 'Completed')
     : prochaine
     ? total > 1 && m.done_count > 0
-      ? `Ta prochaine vidéo · ${m.done_count} sur ${total}`
-      : 'Ta prochaine vidéo'
+      ? t(`Ta prochaine vidéo · ${m.done_count} sur ${total}`, `Your next video · ${m.done_count} of ${total}`)
+      : t('Ta prochaine vidéo', 'Your next video')
     : m.done_count > 0
-    ? `${m.done_count} sur ${total} vues`
-    : 'À regarder'
+    ? t(`${m.done_count} sur ${total} vues`, `${m.done_count} of ${total} watched`)
+    : t('À regarder', 'To watch')
 
   return (
     <button id={id} onClick={ouvrir} className={`tuile ${prochaine && !fini ? 'prochaine' : ''}`}>
       <div className={`couverture ${fini ? 'fait' : ''}`}>
         <span className="numero">{num}</span>
         <span className={`coin pill ${fini ? 'pill-success' : 'pill-muted'}`}>
-          {fini ? <><Icone nom="valide" taille={12} epaisseur={2.6} /> Vu</> : videos}
+          {fini ? <><Icone nom="valide" taille={12} epaisseur={2.6} /> {t('Vu', 'Watched')}</> : videos}
         </span>
         <span
           className={`action rond-etat ${
@@ -324,7 +342,7 @@ function CarteModule({ id, module: m, numero, raison, prochaine }) {
         {part > 0 && <span className="progres" style={{ width: `${Math.round(part * 100)}%` }} />}
       </div>
       <div className="flex-1 px-4 py-3.5">
-        <b className="block font-title text-[15px] font-semibold leading-snug text-navy">{m.title}</b>
+        <b className="block font-title text-[15px] font-semibold leading-snug text-navy">{tr(m, 'title')}</b>
         <span className={`mt-1 block text-[13px] ${prochaine && !fini ? 'font-semibold text-accent-light' : 'text-muted'}`}>
           {etat}
         </span>
@@ -341,7 +359,7 @@ function ListeLecons({ moduleId }) {
     Promise.all([
       supabase
         .from('lessons')
-        .select('id, position, title, duration_seconds')
+        .select('id, position, title, duration_seconds, en')
         .eq('module_id', moduleId)
         .order('position'),
       supabase.from('lesson_progress').select('lesson_id'),
@@ -355,7 +373,7 @@ function ListeLecons({ moduleId }) {
     }
   }, [moduleId])
 
-  if (!lignes) return <p className="px-5 pb-5 text-sm text-muted">Chargement…</p>
+  if (!lignes) return <p className="px-5 pb-5 text-sm text-muted">{t('Chargement…', 'Loading…')}</p>
 
   // La leçon à reprendre : la première non vue.
   const suivante = lignes.find((l) => !l.vue)?.id
@@ -391,7 +409,7 @@ function ListeLecons({ moduleId }) {
                 active ? 'font-bold text-navy' : l.vue ? 'text-ink' : 'text-muted'
               }`}
             >
-              {l.title}
+              {tr(l, 'title')}
             </span>
 
             {l.duration_seconds > 0 && (
@@ -407,7 +425,7 @@ function ListeLecons({ moduleId }) {
 }
 
 function dateDuJour() {
-  return new Date().toLocaleDateString('fr-FR', {
+  return new Date().toLocaleDateString(locale(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

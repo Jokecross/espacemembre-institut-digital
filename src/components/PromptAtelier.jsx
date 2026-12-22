@@ -1,3 +1,4 @@
+import { t } from '../lib/langue.js'
 import { useEffect, useRef, useState } from 'react'
 import Icone from './Icone.jsx'
 
@@ -66,11 +67,14 @@ export default function PromptAtelier({ id, titre, avant, texte }) {
             className="btn mt-4 min-h-[54px] w-full text-[15px]"
           >
             <Icone nom={copie ? 'valide' : 'copier'} taille={19} epaisseur={copie ? 2.2 : 1.6} />
-            {copie ? 'Copié !' : 'Copier le prompt'}
+            {copie ? t('Copié !', 'Copied!') : t('Copier le prompt', 'Copy the prompt')}
           </button>
           {echec && (
             <p className="mt-2 text-sm font-semibold text-red-600">
-              Ton navigateur a bloqué la copie. Ouvre tout le prompt, sélectionne le texte et copie-le à la main.
+              {t(
+                'Ton navigateur a bloqué la copie. Ouvre tout le prompt, sélectionne le texte et copie-le à la main.',
+                'Your browser blocked copying. Open the full prompt, select the text and copy it manually.',
+              )}
             </p>
           )}
 
@@ -87,7 +91,7 @@ export default function PromptAtelier({ id, titre, avant, texte }) {
             onClick={() => setEntier(!entier)}
             className="mt-2 min-h-[44px] text-sm font-bold text-navy underline underline-offset-2"
           >
-            {entier ? 'Réduire le prompt' : 'Voir tout le prompt'}
+            {entier ? t('Réduire le prompt', 'Collapse the prompt') : t('Voir tout le prompt', 'See the full prompt')}
           </button>
         </>
       )}

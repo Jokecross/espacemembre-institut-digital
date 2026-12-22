@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
+import { enAnglais, tr } from './langue.js'
 
 /** Le fuseau de l'élève, pour que ses jours s'ouvrent à minuit chez lui. */
 function fuseauNavigateur() {
@@ -28,10 +29,15 @@ export const COLONNES = {
  * un jour à venir revient vide de la base, c'est elle qui décide.
  */
 export function textePrompt(id, jours, reglages) {
-  if (id === 'PROMPT_J0') return reglages?.prompt_j0 || null
-  if (id.startsWith('SOS_')) return reglages?.prompts_sos?.[id] || null
+  // Un élève en anglais reçoit la version de la colonne `en` quand elle
+  // existe ; sinon le prompt français, plutôt que rien.
+  if (id === 'PROMPT_J0') return tr(reglages, 'prompt_j0') || null
+  if (id.startsWith('SOS_')) {
+    const sos = (enAnglais() && reglages?.en?.prompts_sos?.[id]) || reglages?.prompts_sos?.[id]
+    return sos || null
+  }
   const [jour, colonne] = COLONNES[id] || []
-  return jours?.find((j) => j.jour === jour)?.[colonne] || null
+  return tr(jours?.find((j) => j.jour === jour), colonne) || null
 }
 
 /** Les sept jours tels que la base les ouvre, et les réglages du workshop. */

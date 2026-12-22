@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
-import { OFFRE } from '../lib/marque'
+import { OFFRE, OFFRE_EN } from '../lib/marque'
+import { erreurServeur, t } from '../lib/langue.js'
 import Logo from '../components/Logo.jsx'
 
 /**
@@ -29,13 +30,13 @@ export default function Invite() {
         body: JSON.stringify({ token, ...form }),
       })
     } catch {
-      setError('Le serveur ne répond pas. Vérifie ta connexion et réessaie.')
+      setError(t('Le serveur ne répond pas. Vérifie ta connexion et réessaie.', "The server isn't responding. Check your connection and try again."))
       return setState('idle')
     }
 
     if (!res.ok) {
       const corps = await res.json().catch(() => ({}))
-      setError(corps.error || "La création de l'accès a échoué. Réessaie dans un instant.")
+      setError(erreurServeur(corps.error) || t("La création de l'accès a échoué. Réessaie dans un instant.", "We couldn't create your access. Try again in a moment."))
       return setState('idle')
     }
 
@@ -46,7 +47,7 @@ export default function Invite() {
       password: form.password,
     })
     if (loginError) {
-      setError('Ton accès est créé, mais la connexion a échoué. Va sur la page de connexion.')
+      setError(t('Ton accès est créé, mais la connexion a échoué. Va sur la page de connexion.', "Your access is created, but signing in failed. Go to the sign-in page."))
       return setState('idle')
     }
 
@@ -60,17 +61,21 @@ export default function Invite() {
       <div className="card page-in w-full max-w-md p-6 sm:p-9">
         <Logo />
 
-        <p className="eyebrow mt-9">{OFFRE}</p>
-        <h1 className="mt-2.5 text-[28px] sm:text-[32px]">Crée ton <span className="mot-cle">accès</span></h1>
+        <p className="eyebrow mt-9">{t(OFFRE, OFFRE_EN)}</p>
+        <h1 className="mt-2.5 text-[28px] sm:text-[32px]">
+          {t(<>Crée ton <span className="mot-cle">accès</span></>, <>Create your <span className="mot-cle">access</span></>)}
+        </h1>
         <p className="mt-2 text-sm">
-          Choisis un mot de passe et tu entres dans le programme : ton jour 1 est ouvert tout
-          de suite. Ce lien ne fonctionne qu'une fois.
+          {t(
+            "Choisis un mot de passe et tu entres dans le programme : ton jour 1 est ouvert tout de suite. Ce lien ne fonctionne qu'une fois.",
+            'Choose a password and you are in the program: your Day 1 opens right away. This link only works once.',
+          )}
         </p>
 
         <form onSubmit={submit} className="mt-6 space-y-3">
           <input
             className="field"
-            placeholder="Ton prénom"
+            placeholder={t('Ton prénom', 'Your first name')}
             autoComplete="given-name"
             required
             value={form.firstName}
@@ -79,7 +84,7 @@ export default function Invite() {
           <input
             className="field"
             type="email"
-            placeholder="ton@email.com"
+            placeholder={t('ton@email.com', 'you@email.com')}
             autoComplete="email"
             required
             value={form.email}
@@ -89,7 +94,7 @@ export default function Invite() {
             <input
               className="field"
               type="password"
-              placeholder="Ton mot de passe"
+              placeholder={t('Ton mot de passe', 'Your password')}
               autoComplete="new-password"
               minLength={8}
               required
@@ -97,14 +102,17 @@ export default function Invite() {
               onChange={(e) => setForm({ ...form, password: e.target.value })}
             />
             <p className="mt-1.5 text-xs text-muted">
-              Huit caractères au minimum. Note-le, c'est lui qui ouvrira ton espace.
+              {t(
+                "Huit caractères au minimum. Note-le, c'est lui qui ouvrira ton espace.",
+                "At least eight characters. Write it down: it's what opens your member area.",
+              )}
             </p>
           </div>
 
           {error && <p className="text-sm font-semibold text-red-700">{error}</p>}
 
           <button className="btn w-full" disabled={state === 'sending'}>
-            {state === 'sending' ? 'Création de ton accès…' : 'Entrer dans le programme'}
+            {state === 'sending' ? t('Création de ton accès…', 'Creating your access…') : t('Entrer dans le programme', 'Enter the program')}
           </button>
         </form>
       </div>

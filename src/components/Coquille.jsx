@@ -3,7 +3,8 @@ import { supabase } from '../lib/supabase.js'
 import Icone from './Icone.jsx'
 import Anneau from './Anneau.jsx'
 import Logo from './Logo.jsx'
-import { JOURS_WORKSHOP, OFFRE } from '../lib/marque'
+import { JOURS_WORKSHOP, OFFRE, OFFRE_EN } from '../lib/marque'
+import { t } from '../lib/langue.js'
 
 /**
  * La coquille de l'espace élève : barre latérale sur ordinateur, barre
@@ -13,23 +14,24 @@ import { JOURS_WORKSHOP, OFFRE } from '../lib/marque'
  * surtout : la navigation reste sous le pouce, on ne remonte jamais
  * chercher un menu.
  */
-const ENTREES = [
-  { to: '/', nom: 'accueil', libelle: 'Accueil', court: 'Accueil', tour: 'accueil' },
-  { to: '/workshop', nom: 'boutique', libelle: 'Ton lancement', court: 'Lancement', tour: 'workshop' },
-  { to: '/outils', nom: 'ressources', libelle: 'Outils et ressources', court: 'Outils', tour: 'outils' },
+const entrees = () => [
+  { to: '/', nom: 'accueil', libelle: t('Accueil', 'Home'), court: t('Accueil', 'Home'), tour: 'accueil' },
+  { to: '/workshop', nom: 'boutique', libelle: t('Ton lancement', 'Your launch'), court: t('Lancement', 'Launch'), tour: 'workshop' },
+  { to: '/outils', nom: 'ressources', libelle: t('Outils et ressources', 'Tools and resources'), court: t('Outils', 'Tools'), tour: 'outils' },
 ]
 
 export default function Coquille({ member, equipe, etatWorkshop, children }) {
   const { pathname } = useLocation()
+  const ENTREES = entrees()
   const actif = (to) => (to === '/' ? pathname === '/' || pathname.startsWith('/lecon') : pathname.startsWith(to))
 
   return (
     <div className="min-h-screen lg:flex">
       {/* ---------- Ordinateur : la barre latérale ---------- */}
       <aside className="sticky top-0 hidden h-screen w-[264px] flex-none flex-col gap-7 border-r border-line bg-canvas px-4 py-7 lg:flex">
-        <Link to="/" className="block px-2" aria-label="Accueil">
+        <Link to="/" className="block px-2" aria-label={t('Accueil', 'Home')}>
           <Logo />
-          <span className="mt-4 block border-t border-line pt-3 text-[12px] font-semibold leading-tight text-muted">{OFFRE}</span>
+          <span className="mt-4 block border-t border-line pt-3 text-[12px] font-semibold leading-tight text-muted">{t(OFFRE, OFFRE_EN)}</span>
         </Link>
 
         <nav className="flex flex-col gap-1">
@@ -68,12 +70,12 @@ export default function Coquille({ member, equipe, etatWorkshop, children }) {
             ramène l'élève à son lancement sans qu'on ait à le lui demander. */}
         {etatWorkshop && !etatWorkshop.dispense && !etatWorkshop.equipe && etatWorkshop.jour > 0 && (
           <Link to="/workshop" className="card mt-auto p-4 transition hover:border-accent/30">
-            <p className="eyebrow">Ton lancement</p>
+            <p className="eyebrow">{t('Ton lancement', 'Your launch')}</p>
             <div className="mt-2.5 flex items-center gap-3">
               <Anneau valeur={etatWorkshop.jour / JOURS_WORKSHOP} taille={44} epaisseur={4} texte={etatWorkshop.jour} />
               <span className="text-[13px] leading-tight">
-                Jour {etatWorkshop.jour} / {JOURS_WORKSHOP}
-                <b className="block text-navy">Reprendre</b>
+                {t('Jour', 'Day')} {etatWorkshop.jour} / {JOURS_WORKSHOP}
+                <b className="block text-navy">{t('Reprendre', 'Resume')}</b>
               </span>
             </div>
           </Link>
@@ -92,7 +94,8 @@ export default function Coquille({ member, equipe, etatWorkshop, children }) {
           </span>
           <button
             onClick={() => supabase.auth.signOut()}
-            title="Se déconnecter"
+            title={t('Se déconnecter', 'Sign out')}
+            aria-label={t('Se déconnecter', 'Sign out')}
             className="text-muted transition hover:text-navy"
           >
             <Icone nom="deconnexion" taille={18} />
@@ -103,7 +106,7 @@ export default function Coquille({ member, equipe, etatWorkshop, children }) {
       {/* ---------- Téléphone : l'en-tête compact ---------- */}
       <div className="min-w-0 flex-1 pb-24 lg:pb-0">
         <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-line bg-canvas px-4 lg:hidden">
-          <Link to="/" className="flex items-center" aria-label="Accueil">
+          <Link to="/" className="flex items-center" aria-label={t('Accueil', 'Home')}>
             <Logo compact />
           </Link>
           <span className="ml-auto grid h-8 w-8 place-items-center rounded-full bg-grad font-title text-[11.5px] font-extrabold text-on-accent">
@@ -111,8 +114,8 @@ export default function Coquille({ member, equipe, etatWorkshop, children }) {
           </span>
           <button
             onClick={() => supabase.auth.signOut()}
-            title="Se déconnecter"
-            aria-label="Se déconnecter"
+            title={t('Se déconnecter', 'Sign out')}
+            aria-label={t('Se déconnecter', 'Sign out')}
             className="grid h-9 w-9 place-items-center rounded-full text-muted transition hover:text-navy"
           >
             <Icone nom="deconnexion" taille={18} />

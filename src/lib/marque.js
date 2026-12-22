@@ -12,6 +12,8 @@ export const ESPACE = 'institut'
 // l'IA, les pubs préparées avec l'IA, la formation, les lives et l'appel de
 // lancement.
 export const OFFRE = 'Formation e-commerce + IA'
+// La même, pour un élève en anglais (members.langue = 'en').
+export const OFFRE_EN = 'E-commerce + AI training'
 
 // La page de vente vise des « premiers résultats en 7 jours » : c'est la
 // durée du parcours jour par jour. Elle sert dans les textes (« ton
@@ -55,4 +57,11 @@ export const ACCOMPAGNEMENT = {
   texte: "[À FOURNIR : ce que contient l'accompagnement, en deux ou trois phrases]",
   bouton: "Découvrir l'accompagnement",
   lien: '', // [À FOURNIR]
+}
+
+export const ACCOMPAGNEMENT_EN = {
+  eyebrow: "Coaching · L'Institut Digital",
+  titre: 'Take the next step with the Institut',
+  texte: '[TO COME: what the coaching program includes, in two or three sentences]',
+  bouton: 'Discover the coaching program',
 }

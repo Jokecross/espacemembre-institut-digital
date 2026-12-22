@@ -5,8 +5,9 @@ import Compte from '../components/CompteJour.jsx'
 import { useEtatWorkshop } from '../components/ProgrammeVerrouille.jsx'
 import { useWorkshop } from '../lib/useWorkshop.js'
 import { lecteur } from '../lib/lecteur.js'
-import { COMMENT_CA_MARCHE, JOURS } from '../lib/atelier.js'
+import { joursAtelier, reglesAtelier } from '../lib/atelier.js'
 import { JOURS_WORKSHOP } from '../lib/marque'
+import { t } from '../lib/langue.js'
 
 /**
  * « Ton outil Prisme, en 7 jours » : l'accueil du parcours, puis une page par
@@ -26,7 +27,7 @@ export default function Workshop() {
   const { jours, reglages } = useWorkshop()
   const etat = useEtatWorkshop(true)
 
-  if (!jours) return <p className="text-muted">Chargement…</p>
+  if (!jours) return <p className="text-muted">{t('Chargement…', 'Loading…')}</p>
 
   const faits = jours.filter((j) => j.ouvert).length
   const parJour = new Map(jours.map((j) => [j.jour, j]))
@@ -37,20 +38,24 @@ export default function Workshop() {
 
   return (
     <>
-      <p className="eyebrow">Ton lancement</p>
+      <p className="eyebrow">{t('Ton lancement', 'Your launch')}</p>
       <h1 className="mt-2 text-[30px] sm:text-[40px]">
-        Ton outil Prisme, <span className="mot-cle">en {JOURS_WORKSHOP} jours</span>
+        {t(
+          <>Ton outil Prisme, <span className="mot-cle">en {JOURS_WORKSHOP} jours</span></>,
+          <>Your Prisme tool, <span className="mot-cle">in {JOURS_WORKSHOP} days</span></>,
+        )}
       </h1>
       <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed">
-        Un jour après l'autre, tu construis avec l'IA ton outil de travail : tes produits,
-        leur note et ton coach, ta rentabilité, tes pages produit, tes campagnes, le suivi de tes
-        tests, puis ton tableau de bord.
+        {t(
+          "Un jour après l'autre, tu construis avec l'IA ton outil de travail : tes produits, leur note et ton coach, ta rentabilité, tes pages produit, tes campagnes, le suivi de tes tests, puis ton tableau de bord.",
+          'One day at a time, you build your work tool with AI: your products, their scores and your coach, your profitability, your product pages, your campaigns, your test tracking, then your dashboard.',
+        )}
       </p>
 
       {/* ---------- Comment ça marche : trois gestes, puis les règles ---------- */}
       <section className="mt-6">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {GESTES.map((g, i) => (
+          {gestes().map((g, i) => (
             <div key={g.titre} className="card flex items-start gap-3.5 p-4 sm:flex-col sm:gap-3 sm:p-5">
               <span className="grid h-10 w-10 flex-none place-items-center rounded-[12px] bg-accent-pastel text-accent-light">
                 <Icone nom={g.icone} taille={19} />
@@ -67,13 +72,13 @@ export default function Workshop() {
 
         <details className="group mt-3 rounded-[14px] border border-line bg-surface">
           <summary className="flex min-h-[48px] cursor-pointer list-none items-center gap-3 px-4 text-[14px] font-semibold text-navy sm:px-5">
-            <span className="flex-1">Les règles du parcours</span>
+            <span className="flex-1">{t('Les règles du parcours', 'The rules of the track')}</span>
             <span className="rotate-90 text-muted transition group-open:-rotate-90">
               <Icone nom="fleche" taille={16} />
             </span>
           </summary>
           <ul className="space-y-2.5 px-4 pb-4 sm:px-5">
-            {COMMENT_CA_MARCHE.map((point) => (
+            {reglesAtelier().map((point) => (
               <li key={point} className="flex gap-3 text-[14px] leading-relaxed text-ink">
                 <span aria-hidden="true" className="mt-[9px] h-[5px] w-[5px] flex-none rounded-full bg-accent" />
                 <span className="min-w-0">{point}</span>
@@ -87,13 +92,13 @@ export default function Workshop() {
         <section className="carte-phare mt-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
             <div className="min-w-0 flex-1">
-              <h2 className="text-[20px] sm:text-[22px]">Regarde ton introduction</h2>
+              <h2 className="text-[20px] sm:text-[22px]">{t('Regarde ton introduction', 'Watch your introduction')}</h2>
               <p className="mt-2 max-w-[46ch] text-[15px] leading-relaxed">
-                Quelques minutes de vidéo pour bien démarrer ton lancement.
+                {t('Quelques minutes de vidéo pour bien démarrer ton lancement.', 'A few minutes of video to get your launch off to a good start.')}
               </p>
             </div>
             <Link to="/" className="btn whitespace-nowrap">
-              Regarder l'introduction
+              {t("Regarder l'introduction", 'Watch the introduction')}
               <Icone nom="fleche" taille={18} />
             </Link>
           </div>
@@ -104,13 +109,13 @@ export default function Workshop() {
           <p className="min-w-0 flex-1 text-sm">
             <b className="block font-title text-[15px] font-bold text-navy">
               {faits >= JOURS_WORKSHOP
-                ? 'Tes jours sont tous ouverts'
-                : `Tu en es au jour ${faits} / ${JOURS_WORKSHOP}`}
+                ? t('Tes jours sont tous ouverts', 'All your days are open')
+                : t(`Tu en es au jour ${faits} / ${JOURS_WORKSHOP}`, `You're on Day ${faits} / ${JOURS_WORKSHOP}`)}
             </b>
             <span className="text-muted">
               {faits >= JOURS_WORKSHOP
-                ? 'Tu peux avancer à ton rythme.'
-                : 'Le jour suivant s’ouvre cette nuit, à minuit.'}
+                ? t('Tu peux avancer à ton rythme.', 'You can move at your own pace.')
+                : t('Le jour suivant s’ouvre cette nuit, à minuit.', 'The next day opens tonight, at midnight.')}
             </span>
           </p>
         </div>
@@ -119,7 +124,7 @@ export default function Workshop() {
       {reglages?.video_systeme_url && <VideoSysteme url={reglages.video_systeme_url} />}
 
       <ol className="mt-7 grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        {JOURS.map((page) => {
+        {joursAtelier().map((page) => {
           const j = parJour.get(page.jour)
           return (
             <CarteJour
@@ -139,8 +144,8 @@ export default function Workshop() {
           <Icone nom="prompt" taille={20} />
         </span>
         <span className="min-w-0 flex-1">
-          <b className="block font-title text-[15px] font-bold text-navy">Si ça ne marche pas</b>
-          <span className="text-[13px] text-muted">De quoi te débloquer seul, à tout moment.</span>
+          <b className="block font-title text-[15px] font-bold text-navy">{t('Si ça ne marche pas', 'If something isn’t working')}</b>
+          <span className="text-[13px] text-muted">{t('De quoi te débloquer seul, à tout moment.', 'Everything you need to get unstuck on your own, anytime.')}</span>
         </span>
         <Icone nom="fleche" taille={18} className="flex-none text-navy" />
       </Link>
@@ -153,12 +158,12 @@ function CarteJour({ page, ouvert, ouvreLe, capture, phare }) {
   const couverture = (
     <div className={`couverture ${capture ? 'fait' : ''}`}>
       <span className="numero">
-        <small>J</small>
+        <small>{t('J', 'D')}</small>
         {page.jour}
       </span>
       {capture ? (
         <span className="coin pill pill-success">
-          <Icone nom="valide" taille={12} epaisseur={2.6} /> Validé
+          <Icone nom="valide" taille={12} epaisseur={2.6} /> {t('Validé', 'Done')}
         </span>
       ) : !ouvert ? (
         <span className="coin">
@@ -201,10 +206,10 @@ function CarteJour({ page, ouvert, ouvreLe, capture, phare }) {
 }
 
 /** Les trois gestes de chaque jour. */
-const GESTES = [
-  { icone: 'copier', titre: 'Copie', texte: 'Le prompt du jour, avec le bouton de la page du jour.' },
-  { icone: 'prompt', titre: 'Colle', texte: 'Dans le chat de ton app Prisme sur Base44, puis attends la fin.' },
-  { icone: 'valide', titre: 'Montre', texte: 'Sers-toi de ta nouvelle page, puis dépose ta capture.' },
+const gestes = () => [
+  { icone: 'copier', titre: t('Copie', 'Copy'), texte: t('Le prompt du jour, avec le bouton de la page du jour.', 'The day’s prompt, with the button on that day’s page.') },
+  { icone: 'prompt', titre: t('Colle', 'Paste'), texte: t('Dans le chat de ton app Prisme sur Base44, puis attends la fin.', 'Into your Prisme app’s chat on Base44, then wait until it’s done.') },
+  { icone: 'valide', titre: t('Montre', 'Show'), texte: t('Sers-toi de ta nouvelle page, puis dépose ta capture.', 'Use your new page, then upload your screenshot.') },
 ]
 
 /** La vidéo à regarder avant le jour 1 : elle explique le système. */
@@ -212,13 +217,13 @@ function VideoSysteme({ url }) {
   return (
     <section className="carte-phare mt-6">
       <span className="pill pill-accent">
-        <Icone nom="lecture" taille={14} /> À regarder d'abord
+        <Icone nom="lecture" taille={14} /> {t("À regarder d'abord", 'Watch this first')}
       </span>
-      <h2 className="mt-3 text-[19px] sm:text-[22px]">Comment se passe ton lancement</h2>
+      <h2 className="mt-3 text-[19px] sm:text-[22px]">{t('Comment se passe ton lancement', 'How your launch works')}</h2>
       <div className="mt-4 aspect-video overflow-hidden rounded-[12px] bg-black">
         <iframe
           src={lecteur(url)}
-          title="Vidéo : comment se passe ton lancement"
+          title={t('Vidéo : comment se passe ton lancement', 'Video: how your launch works')}
           allow="autoplay; fullscreen; picture-in-picture"
           allowFullScreen
           className="h-full w-full border-0"

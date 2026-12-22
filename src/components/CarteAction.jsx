@@ -1,9 +1,10 @@
+import { t, tr } from '../lib/langue.js'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import Icone from './Icone.jsx'
 import { JOURS_PROGRAMME, JOURS_WORKSHOP } from '../lib/marque'
-import { JOURS } from '../lib/atelier.js'
+import { joursAtelier } from '../lib/atelier.js'
 
 /**
  * « Ta prochaine action » : la seule carte au contour en dégradé de la page, donc
@@ -80,7 +81,7 @@ export default function CarteAction({ etat, intros, parcours, introFaite, onOuvr
             disabled={cherche}
             className="btn whitespace-nowrap px-8"
           >
-            {cherche ? 'Un instant…' : action.bouton}
+            {cherche ? t('Un instant…', 'One moment…') : action.bouton}
             <Icone nom="fleche" taille={18} />
           </button>
         ) : (
@@ -101,12 +102,14 @@ function decider({ etat, intros, parcours, introFaite }) {
   // 1. Les introductions bloquent tout : rien d'autre ne compte.
   if (intros?.length && !introFaite) {
     return {
-      etiquette: 'Commence ici',
+      etiquette: t('Commence ici', 'Start here'),
       icone: 'lecture',
-      titre: 'Regarde ton introduction',
-      texte:
+      titre: t('Regarde ton introduction', 'Watch your introduction'),
+      texte: t(
         "Les vidéos pour comprendre où tu mets les pieds. Tant qu'elles ne sont pas vues, le reste reste fermé.",
-      bouton: 'Regarder',
+        "The videos that show you what you're getting into. Until you've watched them, everything else stays locked.",
+      ),
+      bouton: t('Regarder', 'Watch'),
       lien: `/lecon/${intros[0].id}`,
     }
   }
@@ -114,16 +117,21 @@ function decider({ etat, intros, parcours, introFaite }) {
   // 2. Le workshop, tant que ses jours ne sont pas tous ouverts.
   if (etat && !etat.equipe && etat.jour < JOURS_WORKSHOP) {
     const neuf = etat.dispense || etat.jour === 0
-    const jour = JOURS.find((j) => j.jour === etat.jour)
+    const jour = joursAtelier().find((j) => j.jour === etat.jour)
     return {
-      etiquette: neuf ? 'Commence ici' : 'Ta prochaine action',
+      etiquette: neuf ? t('Commence ici', 'Start here') : t('Ta prochaine action', 'Your next step'),
       icone: 'boutique',
-      titre: neuf ? `Ton lancement en ${JOURS_PROGRAMME} jours` : `Jour ${etat.jour} · ${jour?.titre || 'ton lancement'}`,
+      titre: neuf
+        ? t(`Ton lancement en ${JOURS_PROGRAMME} jours`, `Your launch in ${JOURS_PROGRAMME} days`)
+        : `${t('Jour', 'Day')} ${etat.jour} · ${jour?.titre || t('ton lancement', 'your launch')}`,
       texte: neuf
-        ? `Un jour après l'autre : ta niche et ton produit, ta boutique créée par l'IA, tes pubs, puis ta campagne test.`
-        : jour?.construit || `Le jour ${etat.jour} de ton lancement t'attend.`,
-      details: neuf ? null : [`Jour ${etat.jour} / ${JOURS_WORKSHOP}`],
-      bouton: neuf ? 'Découvrir' : 'Continuer',
+        ? t(
+            `Un jour après l'autre : ta niche et ton produit, ta boutique créée par l'IA, tes pubs, puis ta campagne test.`,
+            'One day at a time: your niche and your product, your AI-built store, your ads, then your test campaign.',
+          )
+        : jour?.construit || t(`Le jour ${etat.jour} de ton lancement t'attend.`, `Day ${etat.jour} of your launch is waiting for you.`),
+      details: neuf ? null : [`${t('Jour', 'Day')} ${etat.jour} / ${JOURS_WORKSHOP}`],
+      bouton: neuf ? t('Découvrir', 'Discover') : t('Continuer', 'Continue'),
       lien: neuf ? '/workshop' : `/workshop/jour/${etat.jour}`,
     }
   }
@@ -132,11 +140,14 @@ function decider({ etat, intros, parcours, introFaite }) {
   const enCours = parcours?.find((m) => m.unlocked && m.completion < 1)
   if (enCours) {
     return {
-      etiquette: 'Ta prochaine action',
+      etiquette: t('Ta prochaine action', 'Your next step'),
       icone: 'lecture',
-      titre: enCours.title,
-      texte: `Module ${parcours.indexOf(enCours) + 1} · ${enCours.done_count} leçon${enCours.done_count > 1 ? 's' : ''} sur ${enCours.lesson_count}.`,
-      bouton: 'Reprendre',
+      titre: tr(enCours, 'title'),
+      texte: t(
+        `Module ${parcours.indexOf(enCours) + 1} · ${enCours.done_count} leçon${enCours.done_count > 1 ? 's' : ''} sur ${enCours.lesson_count}.`,
+        `Module ${parcours.indexOf(enCours) + 1} · ${enCours.done_count} of ${enCours.lesson_count} lesson${enCours.lesson_count === 1 ? '' : 's'}.`,
+      ),
+      bouton: t('Reprendre', 'Resume'),
       // Le module à ouvrir, pas « / » : on y est déjà.
       module: enCours.id,
     }
@@ -144,11 +155,14 @@ function decider({ etat, intros, parcours, introFaite }) {
 
   // 4. Tout est fait.
   return {
-    etiquette: 'Bravo',
+    etiquette: t('Bravo', 'Well done'),
     icone: 'valide',
-    titre: 'Tu as terminé ton programme',
-    texte: `Tes modules sont vus et tous les jours de ton lancement sont ouverts. Reviens-y quand tu veux, et retrouve les coachs en live.`,
-    bouton: 'Revoir mon lancement',
+    titre: t('Tu as terminé ton programme', "You've finished your program"),
+    texte: t(
+      `Tes modules sont vus et tous les jours de ton lancement sont ouverts. Reviens-y quand tu veux, et retrouve les coachs en live.`,
+      "You've watched your modules and every day of your launch is open. Come back anytime, and join the coaches live.",
+    ),
+    bouton: t('Revoir mon lancement', 'Review my launch'),
     lien: '/workshop',
   }
 }

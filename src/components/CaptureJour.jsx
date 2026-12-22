@@ -1,3 +1,4 @@
+import { t } from '../lib/langue.js'
 import { useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import Icone from './Icone.jsx'
@@ -19,10 +20,10 @@ export default function Capture({ jour, deja, onDepose }) {
     if (!fichier) return
     setErreur('')
     if (!fichier.type.startsWith('image/')) {
-      return setErreur("Dépose une image : une capture d'écran ou une photo.")
+      return setErreur(t("Dépose une image : une capture d'écran ou une photo.", 'Upload an image: a screenshot or a photo.'))
     }
     if (fichier.size > 10 * 1024 * 1024) {
-      return setErreur('Image trop lourde : 10 Mo maximum.')
+      return setErreur(t('Image trop lourde : 10 Mo maximum.', 'Image too large: 10 MB max.'))
     }
 
     setEnvoi(true)
@@ -36,7 +37,7 @@ export default function Capture({ jour, deja, onDepose }) {
       .upload(chemin, fichier, { contentType: fichier.type })
     if (envoiErreur) {
       setEnvoi(false)
-      return setErreur(`L'envoi a échoué : ${envoiErreur.message}`)
+      return setErreur(t(`L'envoi a échoué : ${envoiErreur.message}`, `Upload failed: ${envoiErreur.message}`))
     }
 
     const { error: dbErreur } = await supabase.from('workshop_captures').upsert(
@@ -50,7 +51,7 @@ export default function Capture({ jour, deja, onDepose }) {
       { onConflict: 'member_id,jour' },
     )
     setEnvoi(false)
-    if (dbErreur) return setErreur(`Enregistrement impossible : ${dbErreur.message}`)
+    if (dbErreur) return setErreur(t(`Enregistrement impossible : ${dbErreur.message}`, `Couldn't save: ${dbErreur.message}`))
     setFaite(true)
     // La coche du jour apparaît dans la liste : on la rafraîchit.
     onDepose?.()
@@ -72,20 +73,22 @@ export default function Capture({ jour, deja, onDepose }) {
           {faite ? (
             <>
               <b className="block font-title text-[14.5px] font-bold text-success">
-                Capture du jour {jour} reçue
+                {t(`Capture du jour ${jour} reçue`, `Day ${jour} screenshot received`)}
               </b>
               <span className="block text-[13px] text-success">
-                Tu peux la remplacer si tu as avancé depuis.
+                {t('Tu peux la remplacer si tu as avancé depuis.', 'You can replace it if you’ve made progress since.')}
               </span>
             </>
           ) : (
             <>
               <b className="block font-title text-[14.5px] font-bold text-navy">
-                Montre-nous ton résultat
+                {t('Montre-nous ton résultat', 'Show us your result')}
               </b>
               <span className="block text-[13px]">
-                Une capture d'écran de ce que tu as fait aujourd'hui. C'est ce qui
-                nous permet de voir où tu en es et de t'aider si tu bloques.
+                {t(
+                  "Une capture d'écran de ce que tu as fait aujourd'hui. C'est ce qui nous permet de voir où tu en es et de t'aider si tu bloques.",
+                  'A screenshot of what you did today. It lets us see where you are and help you if you get stuck.',
+                )}
               </span>
             </>
           )}
@@ -102,7 +105,7 @@ export default function Capture({ jour, deja, onDepose }) {
             disabled={envoi}
             className="btn-ghost mt-3 text-[13.5px]"
           >
-            {envoi ? 'Envoi…' : faite ? 'Remplacer ma capture' : 'Déposer ma capture'}
+            {envoi ? t('Envoi…', 'Uploading…') : faite ? t('Remplacer ma capture', 'Replace my screenshot') : t('Déposer ma capture', 'Upload my screenshot')}
           </button>
 
           {erreur && <p className="mt-2 text-sm font-semibold text-red-600">{erreur}</p>}

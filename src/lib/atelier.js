@@ -360,3 +360,13 @@ export const SECOURS = {
     { id: 'SOS_EXPERT', titre: 'Le coach répond à côté', avant: null },
   ],
 }
+
+/* ---------- Selon la langue de l'élève ----------
+   Les constantes ci-dessus restent le français (le back-office s'en sert).
+   L'espace élève passe par ces trois fonctions. */
+import { COMMENT_CA_MARCHE_EN, JOURS_EN, SECOURS_EN } from './atelier-en.js'
+import { enAnglais } from './langue.js'
+
+export const reglesAtelier = () => (enAnglais() ? COMMENT_CA_MARCHE_EN : COMMENT_CA_MARCHE)
+export const joursAtelier = () => (enAnglais() ? JOURS_EN : JOURS)
+export const secoursAtelier = () => (enAnglais() ? SECOURS_EN : SECOURS)

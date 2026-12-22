@@ -1,3 +1,4 @@
+import { t, tr } from '../lib/langue.js'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
@@ -31,35 +32,35 @@ export default function BandeOutils() {
     <section className="mt-10">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">Ton équipement</p>
+          <p className="eyebrow">{t('Ton équipement', 'Your toolkit')}</p>
           <h2 className="mt-1 font-title text-[19px] font-extrabold tracking-tight text-navy">
-            Tes outils, avec tes codes
+            {t('Tes outils, avec tes codes', 'Your tools, with your codes')}
           </h2>
         </div>
         <Link
           to="/outils"
           className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-muted hover:text-navy hover:underline"
         >
-          Tout voir <Icone nom="fleche" taille={15} />
+          {t('Tout voir', 'See all')} <Icone nom="fleche" taille={15} />
         </Link>
       </div>
 
       <div className="-mr-4 mt-4 flex gap-3 overflow-x-auto pb-1.5 pr-4 [scroll-snap-type:x_mandatory] sm:mr-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pr-0 lg:grid-cols-4">
-        {outils.map((t) => (
-          <Tuile key={t.id} outil={t} />
+        {outils.map((o) => (
+          <Tuile key={o.id} outil={o} />
         ))}
       </div>
     </section>
   )
 }
 
-function Tuile({ outil: t }) {
+function Tuile({ outil: o }) {
   const [copie, setCopie] = useState(false)
 
   function copier(e) {
     e.preventDefault()
     const zone = document.createElement('textarea')
-    zone.value = t.promo_code
+    zone.value = o.promo_code
     zone.style.position = 'fixed'
     zone.style.left = '-9999px'
     document.body.appendChild(zone)
@@ -76,33 +77,33 @@ function Tuile({ outil: t }) {
       setTimeout(() => setCopie(false), 2000)
     }
     if (ok) return fini()
-    navigator.clipboard?.writeText(t.promo_code).then(fini, () => {})
+    navigator.clipboard?.writeText(o.promo_code).then(fini, () => {})
   }
 
   return (
     <a
-      href={t.url || '#'}
-      target={t.url ? '_blank' : undefined}
+      href={o.url || '#'}
+      target={o.url ? '_blank' : undefined}
       rel="noopener"
       className="card min-w-[216px] p-4 [scroll-snap-align:start] transition duration-200 hover:-translate-y-0.5 hover:border-accent/50 sm:min-w-0"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="grid h-[38px] w-[38px] flex-none place-items-center rounded-xl bg-panel font-display text-xs font-bold text-accent">
-          {sigle(t.name)}
+          {sigle(o.name)}
         </span>
-        {t.promo_code && (
+        {o.promo_code && (
           <button
             onClick={copier}
-            title="Copier le code"
+            title={t('Copier le code', 'Copy the code')}
             className="rounded-[7px] border border-dashed border-accent px-2.5 py-[3px] font-title text-[11px] font-extrabold tracking-wide text-accent transition hover:bg-accent-pastel"
           >
-            {copie ? 'copié ✓' : t.promo_code}
+            {copie ? t('copié ✓', 'copied ✓') : o.promo_code}
           </button>
         )}
       </div>
-      <b className="mt-3.5 block font-title text-[15px] font-extrabold text-navy">{t.name}</b>
-      {t.description && (
-        <span className="mt-0.5 block line-clamp-2 text-[13px] leading-snug">{t.description}</span>
+      <b className="mt-3.5 block font-title text-[15px] font-extrabold text-navy">{o.name}</b>
+      {tr(o, 'description') && (
+        <span className="mt-0.5 block line-clamp-2 text-[13px] leading-snug">{tr(o, 'description')}</span>
       )}
     </a>
   )

@@ -15,6 +15,7 @@ import GuideBienvenue from './components/GuideBienvenue.jsx'
 import TourGuide from './components/TourGuide.jsx'
 import { useEtatWorkshop } from './components/ProgrammeVerrouille.jsx'
 import { ESPACE, MARQUE } from './lib/marque.js'
+import { definirLangue, t } from './lib/langue.js'
 
 export default function App() {
   // undefined = on ne sait pas encore ; null = la réponse est « rien ».
@@ -36,10 +37,18 @@ export default function App() {
     setMember(undefined)
     supabase
       .from('members')
-      .select('id, first_name, last_name, email, role, plan_code, workshop_dispense, espace')
+      // `*` plutôt qu'une liste : la fiche porte aussi la langue de l'élève
+      // (`langue`), et une colonne manquante ferait échouer toute la lecture.
+      .select('*')
       .eq('id', session.user.id)
       .maybeSingle()
-      .then(({ data }) => setMember(data ?? null))
+      .then(({ data }) => {
+        // La langue d'abord : tout ce qui s'affiche ensuite en dépend.
+        // L'équipe garde le français (le back-office n'est pas traduit).
+        const equipe = data && (data.role === 'setter' || data.role === 'admin')
+        if (data) definirLangue(equipe ? 'fr' : data.langue)
+        setMember(data ?? null)
+      })
   }, [session])
 
   // Le guide de bienvenue ne concerne que les nouveaux élèves : la base
@@ -60,10 +69,10 @@ export default function App() {
       </Routes>
     )
 
-  if (session === undefined) return <Splash>Chargement…</Splash>
+  if (session === undefined) return <Splash>{t('Chargement…', 'Loading…')}</Splash>
   if (!session) return <Login />
 
-  if (member === undefined) return <Splash>Vérification de ton accès…</Splash>
+  if (member === undefined) return <Splash>{t('Vérification de ton accès…', 'Checking your access…')}</Splash>
   // Compte Auth existant, mais personne n'a encore ouvert l'accès.
   if (member === null) return <NotActivated email={session.user.email} />
   // Un élève de l'autre marque : son accès est sur l'autre espace. L'équipe
@@ -121,13 +130,15 @@ function AutreEspace() {
   return (
     <div className="grid min-h-screen place-items-center px-5">
       <div className="card max-w-md p-8 text-center">
-        <h1 className="text-xl">Ce compte n'est pas sur {MARQUE}</h1>
+        <h1 className="text-xl">{t(`Ce compte n'est pas sur ${MARQUE}`, `This account isn't on ${MARQUE}`)}</h1>
         <p className="mt-3 text-sm">
-          Ton accès a été ouvert sur un autre espace membre. Connecte-toi depuis le lien
-          que tu as reçu après ton appel.
+          {t(
+            "Ton accès a été ouvert sur un autre espace membre. Connecte-toi depuis le lien que tu as reçu après ton appel.",
+            'Your access was opened on another member area. Sign in from the link you received after your call.',
+          )}
         </p>
         <button onClick={() => supabase.auth.signOut()} className="btn-ghost mt-6">
-          Me déconnecter
+          {t('Me déconnecter', 'Sign out')}
         </button>
       </div>
     </div>
@@ -138,14 +149,22 @@ function NotActivated({ email }) {
   return (
     <div className="grid min-h-screen place-items-center px-5">
       <div className="card max-w-md p-8 text-center">
-        <h1 className="text-xl">Ton accès n'est pas encore ouvert</h1>
+        <h1 className="text-xl">{t("Ton accès n'est pas encore ouvert", "Your access isn't open yet")}</h1>
         <p className="mt-3 text-sm">
-          Le compte <b className="text-navy">{email}</b> existe, mais l'équipe n'a pas encore
-          activé ton accès au programme. C'est fait pendant l'appel : garde ton téléphone à
-          portée de main.
+          {t(
+            <>
+              Le compte <b className="text-navy">{email}</b> existe, mais l'équipe n'a pas encore
+              activé ton accès au programme. C'est fait pendant l'appel : garde ton téléphone à
+              portée de main.
+            </>,
+            <>
+              The account <b className="text-navy">{email}</b> exists, but the team hasn't activated
+              your access to the program yet. It's done during your call: keep your phone close by.
+            </>,
+          )}
         </p>
         <button onClick={() => supabase.auth.signOut()} className="btn-ghost mt-6">
-          Me déconnecter
+          {t('Me déconnecter', 'Sign out')}
         </button>
       </div>
     </div>

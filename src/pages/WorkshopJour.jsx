@@ -6,8 +6,9 @@ import Compte from '../components/CompteJour.jsx'
 import PromptAtelier from '../components/PromptAtelier.jsx'
 import { textePrompt, useWorkshop } from '../lib/useWorkshop.js'
 import { lecteur } from '../lib/lecteur.js'
-import { JOURS } from '../lib/atelier.js'
+import { joursAtelier } from '../lib/atelier.js'
 import { JOURS_WORKSHOP } from '../lib/marque'
+import { t, tr } from '../lib/langue.js'
 
 /**
  * Une page par jour, toujours dans le même ordre : le titre, ce qu'on
@@ -20,7 +21,7 @@ import { JOURS_WORKSHOP } from '../lib/marque'
 export default function WorkshopJour() {
   const { n } = useParams()
   const num = Number(n)
-  const page = JOURS.find((j) => j.jour === num)
+  const page = joursAtelier().find((j) => j.jour === num)
   const { jours, reglages, recharger } = useWorkshop()
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export default function WorkshopJour() {
   }, [num])
 
   if (!page) return <Navigate to="/workshop" replace />
-  if (!jours) return <p className="text-muted">Chargement…</p>
+  if (!jours) return <p className="text-muted">{t('Chargement…', 'Loading…')}</p>
 
   const j = jours.find((x) => x.jour === num)
   const ouvert = num === 0 || !!j?.ouvert
@@ -41,16 +42,16 @@ export default function WorkshopJour() {
         className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-muted hover:text-navy"
       >
         <span className="rotate-180"><Icone nom="fleche" taille={15} /></span>
-        Tous les jours
+        {t('Tous les jours', 'All days')}
       </Link>
 
       <div className="mt-2 flex items-center gap-4">
         <span className={`jour-num ${ouvert ? 'atteint' : ''}`}>
-          <small>Jour</small>
+          <small>{t('Jour', 'Day')}</small>
           <b>{num}</b>
         </span>
         <div className="min-w-0">
-          <p className="eyebrow">Jour {num} / {JOURS_WORKSHOP}</p>
+          <p className="eyebrow">{t('Jour', 'Day')} {num} / {JOURS_WORKSHOP}</p>
           <h1 className="mt-1 text-[26px] sm:text-[36px]">{page.titre}</h1>
         </div>
       </div>
@@ -58,13 +59,13 @@ export default function WorkshopJour() {
       {!ouvert ? (
         <div className="ligne-video verrou mt-6">
           <Icone nom="cadenas" taille={18} className="flex-none text-muted" />
-          <p className="min-w-0 flex-1 text-sm">Ce jour n'est pas encore ouvert.</p>
+          <p className="min-w-0 flex-1 text-sm">{t("Ce jour n'est pas encore ouvert.", "This day isn't open yet.")}</p>
           <Compte ouvreLe={j?.ouvre_le} />
         </div>
       ) : (
         <>
           <div className="mt-5">
-            <p className="eyebrow">Ta mission du jour</p>
+            <p className="eyebrow">{t('Ta mission du jour', 'Your mission for today')}</p>
             <p className="mt-1.5 max-w-[68ch] text-[15.5px] leading-relaxed text-navy">{page.construit}</p>
           </div>
 
@@ -72,7 +73,7 @@ export default function WorkshopJour() {
             <div className="mt-5 aspect-video overflow-hidden rounded-[14px] border border-line bg-black">
               <iframe
                 src={lecteur(j.video_url)}
-                title={`Jour ${num}`}
+                title={`${t('Jour', 'Day')} ${num}`}
                 allow="fullscreen"
                 allowFullScreen
                 className="h-full w-full border-0"
@@ -86,8 +87,8 @@ export default function WorkshopJour() {
 
           {j?.consignes && (
             <div className="mt-6 rounded-[14px] border border-line-strong bg-surface p-4">
-              <b className="block font-title text-[14.5px] font-bold text-navy">Avant demain</b>
-              <span className="mt-0.5 block whitespace-pre-line text-sm">{j.consignes}</span>
+              <b className="block font-title text-[14.5px] font-bold text-navy">{t('Avant demain', 'Before tomorrow')}</b>
+              <span className="mt-0.5 block whitespace-pre-line text-sm">{tr(j, 'consignes')}</span>
             </div>
           )}
 
@@ -98,11 +99,11 @@ export default function WorkshopJour() {
               to="/workshop/si-ca-ne-marche-pas"
               className="inline-flex min-h-[44px] items-center text-[13px] font-semibold text-muted underline underline-offset-2 hover:text-navy"
             >
-              Ça coince ? Va dans « Si ça ne marche pas »
+              {t('Ça coince ? Va dans « Si ça ne marche pas »', 'Stuck? Go to “If something isn’t working”')}
             </Link>
             {(num === 0 || suivant?.ouvert) && num < JOURS_WORKSHOP && (
               <Link to={`/workshop/jour/${num + 1}`} className="btn w-full sm:w-auto">
-                Jour {num + 1}
+                {t('Jour', 'Day')} {num + 1}
                 <Icone nom="fleche" taille={18} />
               </Link>
             )}
@@ -142,11 +143,11 @@ function Bloc({ bloc, jours, reglages }) {
         </div>
       )
     case 'savoir':
-      return <Liste titre="Bon à savoir" items={bloc.items} />
+      return <Liste titre={t('Bon à savoir', 'Good to know')} items={bloc.items} />
     case 'prompt':
       return <PromptAtelier id={bloc.id} titre={bloc.titre} texte={textePrompt(bloc.id, jours, reglages)} />
     case 'reussite':
-      return <Liste titre="Tu as réussi si…" items={bloc.items} coche />
+      return <Liste titre={t('Tu as réussi si…', 'You’ve done it if…')} items={bloc.items} coche />
     case 'fin':
       return (
         <div className="carte-phare mt-6 !p-5 text-[15px] leading-relaxed text-navy sm:!p-6">
@@ -162,7 +163,7 @@ function Bloc({ bloc, jours, reglages }) {
 function Etapes({ bloc }) {
   return (
     <div className="mt-5 rounded-[14px] border border-line bg-surface p-4 sm:p-5">
-      <h3 className="text-[15px] font-bold">Les étapes</h3>
+      <h3 className="text-[15px] font-bold">{t('Les étapes', 'The steps')}</h3>
       <ol className="mt-4">
         {bloc.items.map((texte, i) => (
           <li key={i} className="relative flex gap-3.5 pb-5 last:pb-0">
@@ -203,4 +204,4 @@ function Liste({ titre, items, coche }) {
 }
 
 /** Un emplacement pas encore rempli : « [À FOURNIR…] », « [À VALIDER…] ». */
-const aRemplir = (t) => /^\[À (FOURNIR|VALIDER)/.test(t || '')
+const aRemplir = (texte) => /^\[(À (FOURNIR|VALIDER)|TO (COME|CONFIRM))/.test(texte || '')

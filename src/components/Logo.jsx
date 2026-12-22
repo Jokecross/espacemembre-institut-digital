@@ -1,3 +1,5 @@
+import { t } from '../lib/langue.js'
+
 /** Le logo de L'Institut Digital, en texte, comme sur la page de vente :
  *  « L'INSTITUT DIGITAL » en Space Grotesk, « ACADÉMIE DU E-COMMERCE »
  *  dessous, et le monogramme ID sur le dégradé.
@@ -19,7 +21,7 @@ export default function Logo({ compact = false, className = '' }) {
           L'INSTITUT DIGITAL
         </b>
         {!compact && (
-          <small className="mt-1 block whitespace-nowrap text-[9px] font-medium tracking-[.16em] text-muted">ACADÉMIE DU E-COMMERCE</small>
+          <small className="mt-1 block whitespace-nowrap text-[9px] font-medium tracking-[.16em] text-muted">{t('ACADÉMIE DU E-COMMERCE', 'E-COMMERCE ACADEMY')}</small>
         )}
       </span>
     </span>

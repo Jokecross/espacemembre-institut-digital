@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import Icone from './Icone.jsx'
-import { ACCOMPAGNEMENT } from '../lib/marque'
+import { ACCOMPAGNEMENT, ACCOMPAGNEMENT_EN } from '../lib/marque'
+import { enAnglais, t, tr } from '../lib/langue.js'
 
 /**
  * La proposition de rejoindre l'accompagnement de l'Institut.
@@ -23,10 +24,10 @@ export default function CarteAccompagnement({ visible }) {
     if (!visible) return
     supabase
       .from('prochaines_etapes')
-      .select('actif, eyebrow, titre, texte, cta_libelle, cta_url, note')
+      .select('*')
       .maybeSingle()
       .then(({ data, error }) => {
-        if (error || !data) return setOffre(DEFAUT)
+        if (error || !data) return setOffre(defaut())
         setOffre(data.actif ? data : null)
       })
   }, [visible])
@@ -38,28 +39,28 @@ export default function CarteAccompagnement({ visible }) {
     <section className="carte-phare mt-10">
       <p className="eyebrow flex items-center gap-2">
         <Icone nom="groupe" taille={15} className="text-accent" />
-        {offre.eyebrow || ACCOMPAGNEMENT.eyebrow}
+        {tr(offre, 'eyebrow') || (enAnglais() ? ACCOMPAGNEMENT_EN : ACCOMPAGNEMENT).eyebrow}
       </p>
 
-      <h2 className="mt-3 max-w-2xl pr-10 text-[24px] sm:text-[30px]">{offre.titre}</h2>
+      <h2 className="mt-3 max-w-2xl pr-10 text-[24px] sm:text-[30px]">{tr(offre, 'titre')}</h2>
 
-      {offre.texte && (
+      {tr(offre, 'texte') && (
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed">
-          {aRemplir(offre.texte) ? <span className="todo">{offre.texte}</span> : offre.texte}
+          {aRemplir(tr(offre, 'texte')) ? <span className="todo">{tr(offre, 'texte')}</span> : tr(offre, 'texte')}
         </p>
       )}
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
         {lien ? (
           <a href={lien} target="_blank" rel="noopener" className="btn w-full sm:w-auto">
-            {offre.cta_libelle}
+            {tr(offre, 'cta_libelle')}
             <Icone nom="fleche" taille={18} />
           </a>
         ) : (
-          <span className="todo">[À FOURNIR : lien de l'accompagnement]</span>
+          <span className="todo">{t("[À FOURNIR : lien de l'accompagnement]", '[TO COME: coaching program link]')}</span>
         )}
-        {offre.note && (
-          <span className={aRemplir(offre.note) ? 'todo' : 'text-sm text-muted'}>{offre.note}</span>
+        {tr(offre, 'note') && (
+          <span className={aRemplir(tr(offre, 'note')) ? 'todo' : 'text-sm text-muted'}>{tr(offre, 'note')}</span>
         )}
       </div>
     </section>
@@ -67,14 +68,17 @@ export default function CarteAccompagnement({ visible }) {
 }
 
 /** Un emplacement pas encore rempli : « [À FOURNIR…] », « [À VALIDER…] ». */
-const aRemplir = (t) => /^\[À (FOURNIR|VALIDER)/.test(t || '')
+const aRemplir = (texte) => /^\[(À (FOURNIR|VALIDER)|TO (COME|CONFIRM))/.test(texte || '')
 
-const DEFAUT = {
-  actif: true,
-  eyebrow: ACCOMPAGNEMENT.eyebrow,
-  titre: ACCOMPAGNEMENT.titre,
-  texte: ACCOMPAGNEMENT.texte,
-  cta_libelle: ACCOMPAGNEMENT.bouton,
-  cta_url: ACCOMPAGNEMENT.lien,
-  note: '[À VALIDER avec le client : à quel moment et comment]',
+const defaut = () => {
+  const a = enAnglais() ? ACCOMPAGNEMENT_EN : ACCOMPAGNEMENT
+  return {
+    actif: true,
+    eyebrow: a.eyebrow,
+    titre: a.titre,
+    texte: a.texte,
+    cta_libelle: a.bouton,
+    cta_url: ACCOMPAGNEMENT.lien,
+    note: t('[À VALIDER avec le client : à quel moment et comment]', '[TO CONFIRM: when and how]'),
+  }
 }

@@ -5,6 +5,7 @@ import OutilsSousVideo from '../components/OutilsSousVideo.jsx'
 import SousVideo from '../components/SousVideo.jsx'
 import Icone from '../components/Icone.jsx'
 import { chargerProgramme } from '../lib/programme.js'
+import { erreurServeur, t, tr } from '../lib/langue.js'
 
 export default function Lesson() {
   const { lessonId } = useParams()
@@ -26,7 +27,7 @@ export default function Lesson() {
     // introuvable, et on repart à l'accueil.
     supabase
       .from('lessons')
-      .select('id, title, module_id, position, avertissement, sous_video, modules(title, position)')
+      .select('id, title, module_id, position, avertissement, sous_video, en, modules(title, position, en)')
       .eq('id', lessonId)
       .maybeSingle()
       .then(async ({ data, error: dbError }) => {
@@ -35,8 +36,8 @@ export default function Lesson() {
         // l'accueil sans rien dire donnait l'impression que le clic ne
         // marchait pas, alors qu'il manquait une migration.
         if (dbError) {
-          setError(`La leçon n'a pas pu être chargée : ${dbError.message}`)
-          setLesson({ id: lessonId, title: 'Leçon indisponible', modules: null })
+          setError(t(`La leçon n'a pas pu être chargée : ${dbError.message}`, `The lesson couldn't be loaded: ${dbError.message}`))
+          setLesson({ id: lessonId, title: t('Leçon indisponible', 'Lesson unavailable'), modules: null })
           return
         }
         if (!data) return navigate('/', { replace: true })
@@ -54,7 +55,7 @@ export default function Lesson() {
           chargerProgramme(),
           // RLS ne renvoie que les vidéos ouvertes : les autres restent
           // visibles dans la liste, mais sans lien.
-          supabase.from('lessons').select('id, module_id, position, title, duration_seconds').order('position'),
+          supabase.from('lessons').select('id, module_id, position, title, duration_seconds, en').order('position'),
           supabase.from('lesson_progress').select('lesson_id'),
         ])
         if (!alive) return
@@ -66,7 +67,7 @@ export default function Lesson() {
               const siennes = (liste || []).filter((l) => l.module_id === m.id)
               return siennes.length
                 ? siennes.map((l) => ({ ...l, vue: faites.has(l.id), ouverte: true }))
-                : [{ id: `module-${m.id}`, title: m.title, vue: false, ouverte: false, offre: m.hors_formule ? m.offre : null }]
+                : [{ id: `module-${m.id}`, title: m.title, en: m.en, vue: false, ouverte: false, offre: m.hors_formule ? m.offre : null }]
             })
         )
 
@@ -78,7 +79,12 @@ export default function Lesson() {
         })
         if (!alive) return
         if (res.ok) setVideo(await res.json())
-        else setError((await res.json().catch(() => ({}))).error || "La vidéo n'est pas disponible pour l'instant.")
+        else {
+          // Le message du serveur reste en français : on garde l'original
+          // pour reconnaître « pas encore de contenu » plus bas.
+          const brut = (await res.json().catch(() => ({}))).error
+          setError(brut || "La vidéo n'est pas disponible pour l'instant.")
+        }
       })
 
     return () => {
@@ -105,7 +111,13 @@ export default function Lesson() {
     setProgramme((p) => p?.map((l) => (String(l.id) === String(lesson.id) ? { ...l, vue } : l)) ?? p)
   }
 
-  if (!lesson) return <p className="text-muted">Chargement…</p>
+  if (!lesson) return <p className="text-muted">{t('Chargement…', 'Loading…')}</p>
+
+  // Le message affiché : traduit pour un élève en anglais.
+  const erreurAffichee =
+    error === "La vidéo n'est pas disponible pour l'instant."
+      ? t(error, "The video isn't available right now.")
+      : erreurServeur(error)
 
   // Le serveur a répondu, et il n'y a pas de vidéo : la leçon ne tient
   // qu'à son document.
@@ -127,7 +139,7 @@ export default function Lesson() {
         <span className="rotate-180">
           <Icone nom="fleche" taille={15} />
         </span>
-        Retour à l'accueil
+        {t("Retour à l'accueil", 'Back to home')}
       </Link>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] xl:gap-10">
@@ -135,22 +147,22 @@ export default function Lesson() {
         <div className="min-w-0">
           <p className="eyebrow">
             Module {numero}
-            {total > 0 && <span className="text-muted"> sur {total}</span>}
+            {total > 0 && <span className="text-muted"> {t('sur', 'of')} {total}</span>}
           </p>
           <h1 className="mt-2 text-[27px] leading-tight sm:text-[36px]">
-            {lesson.title}
+            {tr(lesson, 'title')}
           </h1>
 
           {error && !lesson.modules && (
             <div className="card mt-5 border-red-200 bg-red-50 p-5 text-sm font-semibold text-red-700">
-              {error}
+              {erreurAffichee}
             </div>
           )}
 
-          {lesson.avertissement && (
+          {tr(lesson, 'avertissement') && (
             <div className="mt-5 flex gap-3 rounded-xl border border-accent/30 bg-accent/[.07] p-4">
               <p className="whitespace-pre-line text-sm font-semibold leading-relaxed text-navy">
-                {lesson.avertissement}
+                {tr(lesson, 'avertissement')}
               </p>
             </div>
           )}
@@ -166,7 +178,7 @@ export default function Lesson() {
                   <iframe
                     key={video.url}
                     src={video.url}
-                    title={lesson.title}
+                    title={tr(lesson, 'title')}
                     allow="autoplay; fullscreen; picture-in-picture"
                     allowFullScreen
                     className="h-full w-full border-0"
@@ -183,9 +195,9 @@ export default function Lesson() {
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center gap-3.5 bg-surface px-6 text-center">
                     {/pas encore de contenu/.test(error) ? (
-                      <span className="todo">[À FOURNIR : vidéo du module {numero}]</span>
+                      <span className="todo">{t(`[À FOURNIR : vidéo du module ${numero}]`, `[TO COME: module ${numero} video]`)}</span>
                     ) : (
-                      <span className="text-sm text-muted">{error || 'Préparation de la vidéo…'}</span>
+                      <span className="text-sm text-muted">{erreurAffichee || t('Préparation de la vidéo…', 'Preparing the video…')}</span>
                     )}
                   </div>
                 )}
@@ -198,38 +210,38 @@ export default function Lesson() {
             <button onClick={toggleDone} className={`${done ? 'btn-ghost' : 'btn'} w-full sm:w-auto`}>
               {done ? (
                 <>
-                  <Icone nom="valide" taille={17} epaisseur={2.2} className="text-success" /> Leçon terminée
+                  <Icone nom="valide" taille={17} epaisseur={2.2} className="text-success" /> {t('Leçon terminée', 'Lesson completed')}
                 </>
               ) : (
-                "J'ai terminé cette leçon"
+                t("J'ai terminé cette leçon", "I've finished this lesson")
               )}
             </button>
 
             {video?.document && (
               <a href={video.document.url} target="_blank" rel="noopener" className="btn-ghost w-full sm:w-auto">
                 <Icone nom="document" taille={17} />
-                {video.document.name || 'Le document de la leçon'}
+                {tr(lesson, 'document_name') || video.document.name || t('Le document de la leçon', 'The lesson document')}
               </a>
             )}
 
             <div className="flex gap-3 sm:ml-auto">
               {precedente?.ouverte && (
-                <Link to={`/lecon/${precedente.id}`} className="btn-ghost flex-1 sm:flex-none" aria-label="Module précédent">
+                <Link to={`/lecon/${precedente.id}`} className="btn-ghost flex-1 sm:flex-none" aria-label={t('Module précédent', 'Previous module')}>
                   <span className="rotate-180">
                     <Icone nom="fleche" taille={16} />
                   </span>
-                  <span className="sm:hidden">Précédent</span>
+                  <span className="sm:hidden">{t('Précédent', 'Previous')}</span>
                 </Link>
               )}
               {suivante?.ouverte && (
                 <Link to={`/lecon/${suivante.id}`} className="btn-ghost flex-1 sm:flex-none">
-                  Module suivant <Icone nom="fleche" taille={16} />
+                  {t('Module suivant', 'Next module')} <Icone nom="fleche" taille={16} />
                 </Link>
               )}
             </div>
           </div>
 
-          <SousVideo blocs={lesson.sous_video} />
+          <SousVideo blocs={tr(lesson, 'sous_video')} />
 
           <OutilsSousVideo />
         </div>
@@ -240,7 +252,7 @@ export default function Lesson() {
             <div className="card p-4 sm:p-5 lg:sticky lg:top-8">
               <div className="flex items-baseline justify-between gap-2 px-1">
                 <b className="font-display text-[17px] font-bold text-navy">
-                  Ton programme
+                  {t('Ton programme', 'Your program')}
                 </b>
                 <span className="text-xs font-semibold text-muted">
                   <span className="text-navy">{faites}</span> / {total}
@@ -276,8 +288,10 @@ export default function Lesson() {
                               : 'text-muted/60'
                         }`}
                       >
-                        {l.title}
-                        {l.offre && <span className="block text-[11.5px] text-muted/80">Offre {l.offre}</span>}
+                        {tr(l, 'title')}
+                        {l.offre && (
+                          <span className="block text-[11.5px] text-muted/80">{t(`Offre ${l.offre}`, `${l.offre} plan`)}</span>
+                        )}
                       </span>
                       {!l.ouverte ? (
                         <Icone nom="cadenas" taille={14} className="flex-none text-muted/50" />

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase.js'
-import { OFFRE } from '../lib/marque'
+import { OFFRE, OFFRE_EN } from '../lib/marque'
+import { t } from '../lib/langue.js'
 import Logo from '../components/Logo.jsx'
 
 export default function Login() {
@@ -23,7 +24,7 @@ export default function Login() {
       // passe vraiment, sans révéler si l'adresse existe.
       setError(
         /invalid login/i.test(error.message)
-          ? "Adresse ou mot de passe incorrect."
+          ? t('Adresse ou mot de passe incorrect.', 'Incorrect email or password.')
           : error.message
       )
       setState('idle')
@@ -35,17 +36,22 @@ export default function Login() {
       <div className="card page-in w-full max-w-md p-6 sm:p-9">
         <Logo />
 
-        <p className="eyebrow mt-9">{OFFRE}</p>
-        <h1 className="mt-2.5 text-[28px] sm:text-[32px]">Accéder à mon <span className="mot-cle">programme</span></h1>
+        <p className="eyebrow mt-9">{t(OFFRE, OFFRE_EN)}</p>
+        <h1 className="mt-2.5 text-[28px] sm:text-[32px]">
+          {t(<>Accéder à mon <span className="mot-cle">programme</span></>, <>Access my <span className="mot-cle">program</span></>)}
+        </h1>
         <p className="mt-2 text-sm">
-          Entre l'adresse et le mot de passe que tu as choisis en activant ton accès.
+          {t(
+            "Entre l'adresse et le mot de passe que tu as choisis en activant ton accès.",
+            'Enter the email and password you chose when you activated your access.',
+          )}
         </p>
 
         <form onSubmit={submit} className="mt-6 space-y-3">
           <input
             className="field"
             type="email"
-            placeholder="ton@email.com"
+            placeholder={t('ton@email.com', 'you@email.com')}
             autoComplete="email"
             required
             value={form.email}
@@ -54,7 +60,7 @@ export default function Login() {
           <input
             className="field"
             type="password"
-            placeholder="Ton mot de passe"
+            placeholder={t('Ton mot de passe', 'Your password')}
             autoComplete="current-password"
             required
             value={form.password}
@@ -64,12 +70,15 @@ export default function Login() {
           {error && <p className="text-sm font-semibold text-red-700">{error}</p>}
 
           <button className="btn w-full" disabled={state === 'sending'}>
-            {state === 'sending' ? 'Connexion…' : 'Me connecter'}
+            {state === 'sending' ? t('Connexion…', 'Signing in…') : t('Me connecter', 'Sign in')}
           </button>
         </form>
 
         <p className="mt-5 text-xs text-muted">
-          Mot de passe oublié ? Écris à la personne de l'équipe qui t'a appelé : elle te le réinitialise.
+          {t(
+            "Mot de passe oublié ? Écris à la personne de l'équipe qui t'a appelé : elle te le réinitialise.",
+            'Forgot your password? Message the team member who called you: they will reset it for you.',
+          )}
         </p>
       </div>
     </div>

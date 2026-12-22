@@ -1,3 +1,4 @@
+import { t } from '../lib/langue.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icone from './Icone.jsx'
@@ -81,7 +82,7 @@ function Bloc({ titre, sousTitre, texte }) {
           </div>
           <button onClick={copier} className="btn-ghost w-full flex-none px-3.5 py-2.5 text-[13px] sm:w-auto sm:py-2">
             <Icone nom={copie ? 'valide' : 'copier'} taille={15} />
-            {copie ? 'Copié !' : 'Copier'}
+            {copie ? t('Copié !', 'Copied!') : t('Copier', 'Copy')}
           </button>
         </div>
       </div>

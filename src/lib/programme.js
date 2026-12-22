@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js'
+import { tr } from './langue.js'
 
 /**
  * Tout le programme vu par l'élève : ses modules, et ceux des autres offres.
@@ -16,17 +17,24 @@ import { supabase } from './supabase.js'
 export async function chargerProgramme() {
   const [{ data: miens, error }, { data: tous }, { data: contenus }, { data: plans }] = await Promise.all([
     supabase.rpc('my_modules'),
-    supabase.from('modules').select('id, position, title, is_intro, is_bonus').order('position'),
+    // `*` : la colonne `en` (traduction) n'existe peut-être pas encore, et
+    // une liste qui la nomme ferait échouer toute la requête.
+    supabase.from('modules').select('*').order('position'),
     supabase.from('plan_modules').select('plan_code, module_id'),
-    supabase.from('plans').select('code, label, rank').order('rank'),
+    supabase.from('plans').select('*').order('rank'),
   ])
 
   const dejaLa = new Set((miens || []).map((m) => m.id))
+  // my_modules() ne renvoie pas la traduction : on la reprend de la table.
+  const traduction = new Map((tous || []).map((m) => [m.id, m.en]))
+  const siens = (miens || []).map((m) => ({ ...m, en: traduction.get(m.id) }))
 
   // L'offre qui débloque un module : la plus petite formule qui le contient.
   const offre = (moduleId) =>
-    (plans || []).find((p) => (contenus || []).some((c) => c.plan_code === p.code && c.module_id === moduleId))
-      ?.label || null
+    tr(
+      (plans || []).find((p) => (contenus || []).some((c) => c.plan_code === p.code && c.module_id === moduleId)),
+      'label',
+    ) || null
 
   const autres = (tous || [])
     .filter((m) => !dejaLa.has(m.id) && !m.is_intro && !m.is_bonus)
@@ -41,7 +49,7 @@ export async function chargerProgramme() {
     }))
 
   const rang = (m) => (m.is_intro ? 0 : m.is_bonus ? 2 : 1)
-  const liste = [...(miens || []), ...autres].sort(
+  const liste = [...siens, ...autres].sort(
     (a, b) => rang(a) - rang(b) || a.position - b.position,
   )
   return { modules: liste, error }

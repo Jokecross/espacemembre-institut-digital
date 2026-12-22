@@ -1,3 +1,4 @@
+import { t, tr } from '../lib/langue.js'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
@@ -19,9 +20,9 @@ export default function OutilsSousVideo() {
       .then(({ data }) => setOutils(data || []))
   }, [])
 
-  function copier(t) {
+  function copier(o) {
     const zone = document.createElement('textarea')
-    zone.value = t.promo_code
+    zone.value = o.promo_code
     zone.style.position = 'fixed'
     zone.style.left = '-9999px'
     document.body.appendChild(zone)
@@ -35,11 +36,11 @@ export default function OutilsSousVideo() {
     document.body.removeChild(zone)
 
     const fini = () => {
-      setCopie(t.id)
+      setCopie(o.id)
       setTimeout(() => setCopie(null), 2000)
     }
     if (ok) return fini()
-    navigator.clipboard?.writeText(t.promo_code).then(fini, () => {})
+    navigator.clipboard?.writeText(o.promo_code).then(fini, () => {})
   }
 
   if (!outils || !outils.length) return null
@@ -47,39 +48,39 @@ export default function OutilsSousVideo() {
   return (
     <section className="card mt-5 p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg">Les outils dont tu as besoin</h2>
+        <h2 className="text-lg">{t('Les outils dont tu as besoin', 'The tools you need')}</h2>
         <Link to="/outils" className="text-sm font-semibold text-muted transition hover:text-navy">
-          Tout voir →
+          {t('Tout voir →', 'See all →')}
         </Link>
       </div>
-      <p className="mt-1 text-sm">Avec les codes négociés pour toi.</p>
+      <p className="mt-1 text-sm">{t('Avec les codes négociés pour toi.', 'With the discount codes we negotiated for you.')}</p>
 
       <ul className="mt-4 divide-y divide-line">
-        {outils.map((t) => (
-          <li key={t.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
+        {outils.map((o) => (
+          <li key={o.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
             <span className="min-w-0 flex-1">
-              <span className="block font-title font-bold text-navy">{t.name}</span>
-              {t.description && <span className="text-sm">{t.description}</span>}
+              <span className="block font-title font-bold text-navy">{o.name}</span>
+              {tr(o, 'description') && <span className="text-sm">{tr(o, 'description')}</span>}
             </span>
 
-            {t.promo_code && (
+            {o.promo_code && (
               <button
-                onClick={() => copier(t)}
-                title="Copier le code"
+                onClick={() => copier(o)}
+                title={t('Copier le code', 'Copy the code')}
                 className="rounded-lg border border-dashed border-accent bg-accent-pastel px-3 py-1.5 font-title text-sm font-extrabold text-navy transition hover:bg-surface"
               >
-                {copie === t.id ? '✓ copié' : t.promo_code}
+                {copie === o.id ? t('✓ copié', '✓ copied') : o.promo_code}
               </button>
             )}
 
-            {t.url && (
+            {o.url && (
               <a
-                href={t.url}
+                href={o.url}
                 target="_blank"
                 rel="noopener"
                 className="btn-ghost whitespace-nowrap py-2 text-sm"
               >
-                Ouvrir
+                {t('Ouvrir', 'Open')}
               </a>
             )}
           </li>

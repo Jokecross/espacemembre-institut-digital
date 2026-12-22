@@ -1,3 +1,4 @@
+import { t } from '../lib/langue.js'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icone from './Icone.jsx'
@@ -13,8 +14,8 @@ import { supabase } from '../lib/supabase.js'
  */
 /** Le nombre vient du réglage du back-office : aucun texte ne l'écrit en dur. */
 export function videosOuvertes(n) {
-  if (n === 1) return 'ton premier module'
-  return n > 1 ? `tes ${n} premiers modules` : 'tes premiers modules'
+  if (n === 1) return t('ton premier module', 'your first module')
+  return n > 1 ? t(`tes ${n} premiers modules`, `your first ${n} modules`) : t('tes premiers modules', 'your first modules')
 }
 
 export default function ProgrammeVerrouille({ etat }) {
@@ -34,17 +35,26 @@ export default function ProgrammeVerrouille({ etat }) {
           d'écraser le texte en un mot par ligne. */}
       <div className="min-w-[200px] flex-1">
         <b className="block font-title font-extrabold text-navy">
-          Tout ton programme s'ouvre au jour {etat.jour_deblocage} de ton lancement
+          {t(
+            `Tout ton programme s'ouvre au jour ${etat.jour_deblocage} de ton lancement`,
+            `Your whole program opens on Day ${etat.jour_deblocage} of your launch`,
+          )}
         </b>
         <span className="text-sm">
           {restants === 1
-            ? 'Demain, tous tes modules seront accessibles. En attendant, avance sur ton lancement.'
-            : `Encore ${restants} jours. En attendant, tu as ${ouverts} et ton lancement.`}
+            ? t(
+                'Demain, tous tes modules seront accessibles. En attendant, avance sur ton lancement.',
+                'Tomorrow, all your modules will be available. Until then, keep working on your launch.',
+              )
+            : t(
+                `Encore ${restants} jours. En attendant, tu as ${ouverts} et ton lancement.`,
+                `${restants} more days. Until then, you have ${ouverts} and your launch.`,
+              )}
         </span>
       </div>
 
       <Link to="/workshop" className="btn w-full whitespace-nowrap px-5 py-2.5 text-[13px] sm:w-auto">
-        {etat.jour === 0 ? 'Voir mon lancement' : `Faire le jour ${etat.jour}`}
+        {etat.jour === 0 ? t('Voir mon lancement', 'See my launch') : t(`Faire le jour ${etat.jour}`, `Do Day ${etat.jour}`)}
       </Link>
     </section>
   )

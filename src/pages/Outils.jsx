@@ -1,3 +1,4 @@
+import { t, tr } from '../lib/langue.js'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
@@ -20,58 +21,67 @@ export default function Outils() {
     setTimeout(() => setCopied(null), 2500)
   }
 
-  if (!tools) return <p className="text-muted">Chargement…</p>
+  if (!tools) return <p className="text-muted">{t('Chargement…', 'Loading…')}</p>
 
   return (
     <>
       <Link to="/" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-muted transition hover:text-navy">
-        Retour au programme
+        {t('Retour au programme', 'Back to the program')}
       </Link>
 
-      <p className="eyebrow mt-4">Ton équipement</p>
-      <h1 className="mt-2 text-[28px] sm:text-[38px]">Outils pour bien <span className="mot-cle">avancer</span></h1>
+      <p className="eyebrow mt-4">{t('Ton équipement', 'Your toolkit')}</p>
+      <h1 className="mt-2 text-[28px] sm:text-[38px]">
+        {t(<>Outils pour bien <span className="mot-cle">avancer</span></>, <>Tools to keep <span className="mot-cle">moving</span></>)}
+      </h1>
       <p className="mt-2 text-sm">
-        Les outils qu'on utilise au quotidien, avec leurs liens et les éventuels codes de réduction.
+        {t(
+          "Les outils qu'on utilise au quotidien, avec leurs liens et les éventuels codes de réduction.",
+          'The tools we use every day, with their links and any discount codes.',
+        )}
       </p>
 
       {!tools.length && (
-        <p className="mt-6"><span className="todo">[À FOURNIR : les outils recommandés, depuis le back-office]</span></p>
+        <p className="mt-6">
+          <span className="todo">
+            {t('[À FOURNIR : les outils recommandés, depuis le back-office]', '[TO COME: the recommended tools]')}
+          </span>
+        </p>
       )}
 
       <div className="mt-6 space-y-4">
-        {tools.map((t) => (
-          <article key={t.id} className="card p-6">
+        {tools.map((o) => (
+          <article key={o.id} className="card p-6">
             <div className="flex flex-wrap items-start gap-4">
               <div className="min-w-0 flex-1">
-                <h2 className="text-lg">{t.name}</h2>
-                {t.description && <p className="mt-1 text-sm">{t.description}</p>}
+                <h2 className="text-lg">{o.name}</h2>
+                {tr(o, 'description') && <p className="mt-1 text-sm">{tr(o, 'description')}</p>}
               </div>
 
-              {t.url && (
+              {o.url && (
                 <a
-                  href={t.url}
+                  href={o.url}
                   target="_blank"
                   rel="noopener"
                   className="btn whitespace-nowrap"
                 >
-                  Ouvrir l'outil
+                  {t("Ouvrir l'outil", 'Open the tool')}
                 </a>
               )}
             </div>
 
-            {t.promo_code && (
+            {o.promo_code && (
               <button
-                onClick={() => copy(t)}
+                onClick={() => copy(o)}
                 className="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-accent bg-accent-pastel px-4 py-3 text-left"
               >
                 <span className="text-xs font-extrabold uppercase tracking-[.16em] text-muted">
-                  Code promo
+                  {t('Code promo', 'Promo code')}
                 </span>
                 <span className="font-display text-lg font-bold text-navy">
-                  {t.promo_code}
+                  {o.promo_code}
                 </span>
                 <span className="text-sm font-bold text-navy">
-                  {copied === t.id ? '✓ copié' : 'copier'}
+                  {copied === o.id ? t('✓ copié', '✓ copied') : t('copier', 'copy')}
                 </span>
               </button>
             )}

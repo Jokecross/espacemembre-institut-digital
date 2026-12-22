@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { JOURS_PROGRAMME } from '../lib/marque'
+import { t } from '../lib/langue.js'
 
 /**
  * Le tour de l'espace membre, juste après le guide de bienvenue.
@@ -13,24 +14,30 @@ import { JOURS_PROGRAMME } from '../lib/marque'
  * distingue d'une suite de fenêtres : on montre l'outil, on ne le cache
  * pas.
  */
-const ARRETS = [
+const arrets = () => [
   {
     cle: 'accueil',
-    titre: 'Ton accueil',
-    texte:
+    titre: t('Ton accueil', 'Your home'),
+    texte: t(
       "Ta prochaine action et les modules vidéo de ta formation. Les premiers sont ouverts tout de suite, les autres arrivent au fil des jours.",
+      'Your next step and the video modules of your training. The first ones are open right away, and the rest arrive day by day.',
+    ),
   },
   {
     cle: 'workshop',
-    titre: `Ton outil Prisme en ${JOURS_PROGRAMME} jours`,
-    texte:
+    titre: t(`Ton outil Prisme en ${JOURS_PROGRAMME} jours`, `Your Prisme tool in ${JOURS_PROGRAMME} days`),
+    texte: t(
       `Un jour s'ouvre chaque nuit, avec son prompt à coller dans Base44 : jour après jour, tu construis ton outil de travail. C'est la partie qu'il ne faut pas sauter.`,
+      "A new day opens every night, with its prompt to paste into Base44: day after day, you build your work tool. This is the part you don't want to skip.",
+    ),
   },
   {
     cle: 'outils',
-    titre: 'Tes outils',
-    texte:
+    titre: t('Tes outils', 'Your tools'),
+    texte: t(
       "Les outils qu'on utilise au quotidien, avec leurs liens et les éventuels codes de réduction. Reviens-y dès que tu as besoin d'un accès.",
+      'The tools we use every day, with their links and any discount codes. Come back here whenever you need access to one.',
+    ),
   },
 ]
 
@@ -39,6 +46,9 @@ const MARGE = 10
 export default function TourGuide({ onFini }) {
   const [i, setI] = useState(0)
   const [zone, setZone] = useState(null)
+  // Une seule fois : un nouvel objet à chaque rendu relancerait la mesure
+  // de la cible sans fin.
+  const [ARRETS] = useState(arrets)
 
   const arret = ARRETS[i]
 
@@ -132,10 +142,10 @@ export default function TourGuide({ onFini }) {
 
         <div className="mt-5 flex items-center gap-3">
           <button onClick={suivant} className="btn flex-1 px-5 py-2.5 text-sm">
-            {i + 1 < ARRETS.length ? 'Suivant' : "C'est parti"}
+            {i + 1 < ARRETS.length ? t('Suivant', 'Next') : t("C'est parti", "Let's go")}
           </button>
           <button onClick={fermer} className="text-xs font-semibold text-muted hover:text-navy">
-            Passer
+            {t('Passer', 'Skip')}
           </button>
         </div>
       </div>
